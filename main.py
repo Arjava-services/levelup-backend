@@ -1,10 +1,14 @@
+import os
+import secrets
 from contextlib import asynccontextmanager
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query
-from fastapi.encoders import jsonable_encoder
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from sqlalchemy import Table, delete, insert, select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -164,17 +168,97 @@ async def lifespan(app: FastAPI):
     yield
 
 
+security = HTTPBasic()
+DOCS_USER = os.getenv("DOCS_USER", "admin")
+DOCS_PASSWORD = os.getenv("DOCS_PASSWORD", "levelup@123")
+
+
+def verify_docs_credentials(credentials: HTTPBasicCredentials = Depends(security)):
+    is_user_ok = secrets.compare_digest(credentials.username.encode("utf8"), DOCS_USER.encode("utf8"))
+    is_pass_ok = secrets.compare_digest(credentials.password.encode("utf8"), DOCS_PASSWORD.encode("utf8"))
+    if not (is_user_ok and is_pass_ok):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid credentials",
+            headers={"WWW-Authenticate": "Basic"},
+        )
+    return credentials.username
+
+
 app = FastAPI(
     title="LevelUp Academy API",
     description="Python FastAPI REST API for levelup_academy MySQL tables",
     version="1.0.0",
     lifespan=lifespan,
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
 )
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/docs", include_in_schema=False)
+def get_secured_docs(_: str = Depends(verify_docs_credentials)):
+    return get_swagger_ui_html(openapi_url="/openapi.json", title="LevelUp Academy API - Docs")
+
+
+@app.get("/openapi.json", include_in_schema=False)
+def get_secured_openapi(_: str = Depends(verify_docs_credentials)):
+    return app.openapi()
 
 
 @app.get("/health", tags=["system"])
 def health_check():
     return {"status": "ok", "database": "levelup_academy"}
+
+
+@app.get("/versions/current", tags=["system"])
+@app.get("/api/versions/current", tags=["system"])
+def get_current_version():
+    return {"version": "1.0.0", "status": "ok"}
+
+
+@app.post("/api/auth/login", tags=["auth"])
+@app.post("/auth/login", tags=["auth"])
+def auth_login(payload: dict[str, Any], db: Session = Depends(get_db)):
+    email = payload.get("email", "").strip()
+    password = payload.get("password", "")
+    if not email or not password:
+        raise HTTPException(status_code=400, detail="Email and password are required")
+
+    admin_table = metadata.tables.get("admin_users")
+    if admin_table is None:
+        raise HTTPException(status_code=500, detail="admin_users table not loaded")
+
+    row = db.execute(select(admin_table).where(admin_table.c.email == email)).fetchone()
+    if not row:
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+
+    user = serialize_row(row)
+    if user.get("password_hash") != password:
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+
+    if user.get("is_active") == 0:
+        raise HTTPException(status_code=403, detail="Account is inactive")
+
+    user.pop("password_hash", None)
+    return {"message": "Login successful", "user": user, "token": f"admin-{user.get('admin_id')}"}
+
+
+@app.get("/api/campuses/summary", tags=["campuses"])
+def campuses_summary(db: Session = Depends(get_db)):
+    campuses_table = metadata.tables.get("campuses")
+    if campuses_table is None:
+        return {"data": [], "count": 0}
+    rows = db.execute(select(campuses_table)).fetchall()
+    return {"count": len(rows), "data": [serialize_row(r) for r in rows]}
 
 
 @app.get("/api/tables", tags=["system"])
