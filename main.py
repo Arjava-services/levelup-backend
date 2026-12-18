@@ -271,7 +271,7 @@ def verify_password(plain_password: str, stored_hash: str) -> bool:
 @app.post("/api/auth/login", tags=["auth"])
 @app.post("/auth/login", tags=["auth"])
 def auth_login(payload: dict[str, Any], db: Session = Depends(get_db)):
-    email = str(payload.get("email", "")).strip().lower()
+    email = str(payload.get("email") or payload.get("username") or "").strip().lower()
     password = str(payload.get("password", ""))
     if not email or not password:
         raise HTTPException(status_code=400, detail="Email and password are required")
