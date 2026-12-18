@@ -301,7 +301,13 @@ def auth_login(payload: dict[str, Any], db: Session = Depends(get_db)):
             "role": user.get("role"),
         }
     )
-    return {"message": "Login successful", "user": user, "token": token}
+    return {
+        "message": "Login successful",
+        "access_token": token,
+        "token_type": "bearer",
+        "token": token,
+        "user": user,
+    }
 
 
 @app.get("/api/campuses/summary", tags=["campuses"])
