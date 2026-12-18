@@ -1,5 +1,10 @@
+import base64
+import hashlib
+import hmac
+import json
 import os
 import secrets
+import time
 from contextlib import asynccontextmanager
 from datetime import date, datetime
 from decimal import Decimal
@@ -10,7 +15,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
-from sqlalchemy import Table, delete, insert, select, update
+from sqlalchemy import Table, delete, func, insert, select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -196,9 +201,18 @@ app = FastAPI(
     openapi_url=None,
 )
 
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "ALLOWED_ORIGINS",
+        "https://levelup-webapp-5f8f8.web.app,http://localhost:5173",
+    ).split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -226,11 +240,39 @@ def get_current_version():
     return {"version": "1.0.0", "status": "ok"}
 
 
+JWT_SECRET = os.getenv("JWT_SECRET", "change-me-in-production")
+JWT_EXPIRE_SECONDS = int(os.getenv("JWT_EXPIRE_SECONDS", "86400"))
+
+
+def create_jwt_token(payload: dict[str, Any]) -> str:
+    header = {"alg": "HS256", "typ": "JWT"}
+    now = int(time.time())
+    claims = {**payload, "iat": now, "exp": now + JWT_EXPIRE_SECONDS}
+
+    def b64url(data: dict[str, Any]) -> str:
+        raw = json.dumps(data, separators=(",", ":")).encode("utf-8")
+        return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+    signing_input = f"{b64url(header)}.{b64url(claims)}"
+    sig = hmac.new(JWT_SECRET.encode("utf-8"), signing_input.encode("utf-8"), hashlib.sha256).digest()
+    sig_b64 = base64.urlsafe_b64encode(sig).rstrip(b"=").decode("ascii")
+    return f"{signing_input}.{sig_b64}"
+
+
+def verify_password(plain_password: str, stored_hash: str) -> bool:
+    if not stored_hash:
+        return False
+    if len(stored_hash) == 64 and all(c in "0123456789abcdefABCDEF" for c in stored_hash):
+        sha256_hex = hashlib.sha256(plain_password.encode("utf-8")).hexdigest()
+        return secrets.compare_digest(sha256_hex.lower(), stored_hash.lower())
+    return secrets.compare_digest(plain_password, stored_hash)
+
+
 @app.post("/api/auth/login", tags=["auth"])
 @app.post("/auth/login", tags=["auth"])
 def auth_login(payload: dict[str, Any], db: Session = Depends(get_db)):
-    email = payload.get("email", "").strip()
-    password = payload.get("password", "")
+    email = str(payload.get("email", "")).strip().lower()
+    password = str(payload.get("password", ""))
     if not email or not password:
         raise HTTPException(status_code=400, detail="Email and password are required")
 
@@ -238,19 +280,28 @@ def auth_login(payload: dict[str, Any], db: Session = Depends(get_db)):
     if admin_table is None:
         raise HTTPException(status_code=500, detail="admin_users table not loaded")
 
-    row = db.execute(select(admin_table).where(admin_table.c.email == email)).fetchone()
+    row = db.execute(
+        select(admin_table).where(func.lower(admin_table.c.email) == email)
+    ).fetchone()
     if not row:
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
     user = serialize_row(row)
-    if user.get("password_hash") != password:
+    if not verify_password(password, str(user.get("password_hash", ""))):
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
     if user.get("is_active") == 0:
         raise HTTPException(status_code=403, detail="Account is inactive")
 
     user.pop("password_hash", None)
-    return {"message": "Login successful", "user": user, "token": f"admin-{user.get('admin_id')}"}
+    token = create_jwt_token(
+        {
+            "sub": str(user.get("admin_id")),
+            "email": user.get("email"),
+            "role": user.get("role"),
+        }
+    )
+    return {"message": "Login successful", "user": user, "token": token}
 
 
 @app.get("/api/campuses/summary", tags=["campuses"])
