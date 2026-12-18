@@ -310,6 +310,46 @@ def auth_login(payload: dict[str, Any], db: Session = Depends(get_db)):
     }
 
 
+@app.post("/api/auth/parent/login-json", tags=["auth"])
+@app.post("/auth/parent/login-json", tags=["auth"])
+def parent_login_json(payload: dict[str, Any], db: Session = Depends(get_db)):
+    email = str(payload.get("email") or payload.get("username") or "").strip().lower()
+    password = str(payload.get("password") or payload.get("access_code") or "")
+    if not email or not password:
+        raise HTTPException(status_code=400, detail="Email and password are required")
+
+    parents_table = metadata.tables.get("parents")
+    if parents_table is None:
+        raise HTTPException(status_code=500, detail="parents table not loaded")
+
+    if "email" in parents_table.c:
+        row = db.execute(
+            select(parents_table).where(func.lower(parents_table.c.email) == email)
+        ).fetchone()
+    else:
+        row = None
+
+    if not row:
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+
+    parent = serialize_row(row)
+    stored_pw = str(parent.get("password_hash") or parent.get("password") or "")
+    if not verify_password(password, stored_pw):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+
+    parent.pop("password_hash", None)
+    parent.pop("password", None)
+    parent_id = parent.get("parent_id") or parent.get("id")
+    token = create_jwt_token({"sub": str(parent_id), "email": email, "role": "parent"})
+    return {
+        "message": "Login successful",
+        "access_token": token,
+        "token_type": "bearer",
+        "token": token,
+        "user": parent,
+    }
+
+
 @app.get("/api/campuses/summary", tags=["campuses"])
 def campuses_summary(db: Session = Depends(get_db)):
     campuses_table = metadata.tables.get("campuses")
