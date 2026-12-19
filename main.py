@@ -461,6 +461,69 @@ def teacher_overview(db: Session = Depends(get_db)):
     }
 
 
+@app.get("/campuses/{campus_id}/details", tags=["campuses"])
+@app.get("/api/campuses/{campus_id}/details", tags=["campuses"])
+def get_campus_details(campus_id: int, db: Session = Depends(get_db)):
+    campuses_table = metadata.tables.get("campuses")
+    if campuses_table is None:
+        raise HTTPException(status_code=500, detail="campuses table not loaded")
+    row = db.execute(
+        select(campuses_table).where(campuses_table.c.campus_id == campus_id)
+    ).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Campus not found")
+    campus = serialize_row(row)
+
+    camps_table = metadata.tables.get("camps")
+    camps = []
+    if camps_table is not None and "campus_id" in camps_table.c:
+        camps = [
+            serialize_row(r)
+            for r in db.execute(select(camps_table).where(camps_table.c.campus_id == campus_id)).fetchall()
+        ]
+
+    students_table = metadata.tables.get("students")
+    students = []
+    if students_table is not None and "campus_id" in students_table.c:
+        students = [
+            serialize_row(r)
+            for r in db.execute(select(students_table).where(students_table.c.campus_id == campus_id)).fetchall()
+        ]
+
+    return {"campus": campus, "camps": camps, "students": students}
+
+
+@app.get("/camps/grouped", tags=["camps"])
+@app.get("/api/camps/grouped", tags=["camps"])
+def get_grouped_camps(db: Session = Depends(get_db)):
+    camps_table = metadata.tables.get("camps")
+    if camps_table is None:
+        return {"groups": {}, "data": []}
+    rows = [serialize_row(r) for r in db.execute(select(camps_table)).fetchall()]
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for item in rows:
+        key = str(item.get("campus_id") or "unassigned")
+        groups.setdefault(key, []).append(item)
+    return {"groups": groups, "data": rows}
+
+
+@app.get("/dashboard/summary", tags=["dashboard"])
+@app.get("/api/dashboard/summary", tags=["dashboard"])
+def get_dashboard_summary(db: Session = Depends(get_db)):
+    def count_rows(tbl_name: str) -> int:
+        tbl = metadata.tables.get(tbl_name)
+        if tbl is None:
+            return 0
+        return len(db.execute(select(tbl)).fetchall())
+
+    return {
+        "campuses": count_rows("campuses"),
+        "camps": count_rows("camps"),
+        "students": count_rows("students"),
+        "admin_users": count_rows("admin_users"),
+    }
+
+
 @app.get("/admin-users", tags=["admin_users"])
 def list_admin_users_alias(
     skip: int = Query(0, ge=0),
@@ -566,6 +629,69 @@ def teacher_overview(db: Session = Depends(get_db)):
         "students": fetch_all(students_table),
         "camps": fetch_all(camps_table),
         "teachers": fetch_all(teachers_table),
+    }
+
+
+@app.get("/campuses/{campus_id}/details", tags=["campuses"])
+@app.get("/api/campuses/{campus_id}/details", tags=["campuses"])
+def get_campus_details(campus_id: int, db: Session = Depends(get_db)):
+    campuses_table = metadata.tables.get("campuses")
+    if campuses_table is None:
+        raise HTTPException(status_code=500, detail="campuses table not loaded")
+    row = db.execute(
+        select(campuses_table).where(campuses_table.c.campus_id == campus_id)
+    ).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Campus not found")
+    campus = serialize_row(row)
+
+    camps_table = metadata.tables.get("camps")
+    camps = []
+    if camps_table is not None and "campus_id" in camps_table.c:
+        camps = [
+            serialize_row(r)
+            for r in db.execute(select(camps_table).where(camps_table.c.campus_id == campus_id)).fetchall()
+        ]
+
+    students_table = metadata.tables.get("students")
+    students = []
+    if students_table is not None and "campus_id" in students_table.c:
+        students = [
+            serialize_row(r)
+            for r in db.execute(select(students_table).where(students_table.c.campus_id == campus_id)).fetchall()
+        ]
+
+    return {"campus": campus, "camps": camps, "students": students}
+
+
+@app.get("/camps/grouped", tags=["camps"])
+@app.get("/api/camps/grouped", tags=["camps"])
+def get_grouped_camps(db: Session = Depends(get_db)):
+    camps_table = metadata.tables.get("camps")
+    if camps_table is None:
+        return {"groups": {}, "data": []}
+    rows = [serialize_row(r) for r in db.execute(select(camps_table)).fetchall()]
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for item in rows:
+        key = str(item.get("campus_id") or "unassigned")
+        groups.setdefault(key, []).append(item)
+    return {"groups": groups, "data": rows}
+
+
+@app.get("/dashboard/summary", tags=["dashboard"])
+@app.get("/api/dashboard/summary", tags=["dashboard"])
+def get_dashboard_summary(db: Session = Depends(get_db)):
+    def count_rows(tbl_name: str) -> int:
+        tbl = metadata.tables.get(tbl_name)
+        if tbl is None:
+            return 0
+        return len(db.execute(select(tbl)).fetchall())
+
+    return {
+        "campuses": count_rows("campuses"),
+        "camps": count_rows("camps"),
+        "students": count_rows("students"),
+        "admin_users": count_rows("admin_users"),
     }
 
 
