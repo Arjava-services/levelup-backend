@@ -409,7 +409,7 @@ def list_admin_users_alias(
         item = serialize_row(r)
         item.pop("password_hash", None)
         data.append(item)
-    return {"count": len(data), "data": data}
+    return data
 
 
 @app.post("/admin-users", status_code=201, tags=["admin_users"])
@@ -420,6 +420,8 @@ def create_admin_user_alias(payload: dict[str, Any], db: Session = Depends(get_d
     data = dict(payload)
     if "password" in data and "password_hash" not in data:
         data["password_hash"] = hashlib.sha256(str(data.pop("password")).encode("utf-8")).hexdigest()
+    elif "password_hash" not in data:
+        data["password_hash"] = ""
     valid_cols = {c.name for c in admin_table.columns}
     filtered = {k: v for k, v in data.items() if k in valid_cols}
     if not filtered:
