@@ -380,6 +380,8 @@ def create_campus_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail="campuses table not loaded")
     valid_cols = {c.name for c in campuses_table.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "email" in valid_cols and not filtered.get("email"):
+        filtered["email"] = ""
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
