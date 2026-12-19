@@ -113,6 +113,8 @@ def create_table_router(table_name: str, table: Table) -> APIRouter:
     def create_item(payload: dict[str, Any], db: Session = Depends(get_db)):
         valid_cols = {c.name for c in table.columns}
         filtered = {k: v for k, v in payload.items() if k in valid_cols}
+        if "email" in valid_cols and not filtered.get("email"):
+            filtered["email"] = f"user-{int(time.time())}@levelup.local"
         if not filtered:
             raise HTTPException(status_code=400, detail="No valid columns provided")
         try:
@@ -382,6 +384,8 @@ def create_campus_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
     if "email" in valid_cols and not filtered.get("email"):
         filtered["email"] = ""
+    if "email" in valid_cols and not filtered.get("email"):
+        filtered["email"] = f"user-{int(time.time())}@levelup.local"
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
 
@@ -439,6 +443,8 @@ def create_admin_user_alias(payload: dict[str, Any], db: Session = Depends(get_d
         data["password_hash"] = ""
     valid_cols = {c.name for c in admin_table.columns}
     filtered = {k: v for k, v in data.items() if k in valid_cols}
+    if "email" in valid_cols and not filtered.get("email"):
+        filtered["email"] = f"user-{int(time.time())}@levelup.local"
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
 
