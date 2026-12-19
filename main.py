@@ -373,6 +373,43 @@ def list_campuses_alias(
     return {"count": len(rows), "data": [serialize_row(r) for r in rows]}
 
 
+@app.post("/campuses", status_code=201, tags=["campuses"])
+def create_campus_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    campuses_table = metadata.tables.get("campuses")
+    if campuses_table is None:
+        raise HTTPException(status_code=500, detail="campuses table not loaded")
+    valid_cols = {c.name for c in campuses_table.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(campuses_table).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/admin-users", tags=["admin_users"])
+def list_admin_users_alias(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=500),
+    db: Session = Depends(get_db),
+):
+    admin_table = metadata.tables.get("admin_users")
+    if admin_table is None:
+        return {"data": [], "count": 0}
+    rows = db.execute(select(admin_table).offset(skip).limit(limit)).fetchall()
+    data = []
+    for r in rows:
+        item = serialize_row(r)
+        item.pop("password_hash", None)
+        data.append(item)
+    return {"count": len(data), "data": data}
+
+
 @app.get("/api/tables", tags=["system"])
 def list_tables():
     return {
