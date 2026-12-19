@@ -384,6 +384,21 @@ def create_campus_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
         filtered["email"] = ""
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
+
+    email_val = str(filtered.get("email", "")).strip().lower()
+    if email_val:
+        existing = db.execute(
+            select(admin_table).where(func.lower(admin_table.c.email) == email_val)
+        ).fetchone()
+        if existing:
+            existing_data = serialize_row(existing)
+            existing_data.pop("password_hash", None)
+            return {
+                "message": "Already exists",
+                "id": existing_data.get("admin_id"),
+                "data": existing_data,
+            }
+
     try:
         result = db.execute(insert(campuses_table).values(**filtered))
         db.commit()
@@ -426,6 +441,21 @@ def create_admin_user_alias(payload: dict[str, Any], db: Session = Depends(get_d
     filtered = {k: v for k, v in data.items() if k in valid_cols}
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
+
+    email_val = str(filtered.get("email", "")).strip().lower()
+    if email_val:
+        existing = db.execute(
+            select(admin_table).where(func.lower(admin_table.c.email) == email_val)
+        ).fetchone()
+        if existing:
+            existing_data = serialize_row(existing)
+            existing_data.pop("password_hash", None)
+            return {
+                "message": "Already exists",
+                "id": existing_data.get("admin_id"),
+                "data": existing_data,
+            }
+
     try:
         result = db.execute(insert(admin_table).values(**filtered))
         db.commit()
