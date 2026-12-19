@@ -413,6 +413,54 @@ def create_campus_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
+@app.put("/admin-users/{admin_id}", tags=["admin_users"])
+@app.patch("/admin-users/{admin_id}", tags=["admin_users"])
+def update_admin_user_alias(admin_id: int, payload: dict[str, Any], db: Session = Depends(get_db)):
+    admin_table = metadata.tables.get("admin_users")
+    if admin_table is None:
+        raise HTTPException(status_code=500, detail="admin_users table not loaded")
+    data = dict(payload)
+    if "password" in data and "password_hash" not in data:
+        data["password_hash"] = hashlib.sha256(str(data.pop("password")).encode("utf-8")).hexdigest()
+    valid_cols = {c.name for c in admin_table.columns if c.name != "admin_id"}
+    filtered = {k: v for k, v in data.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided to update")
+    try:
+        result = db.execute(
+            update(admin_table).where(admin_table.c.admin_id == admin_id).values(**filtered)
+        )
+        db.commit()
+        if result.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Admin user not found")
+        filtered.pop("password_hash", None)
+        return {"message": "Updated", "admin_id": admin_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/teacher/overview", tags=["teacher"])
+@app.get("/api/teacher/overview", tags=["teacher"])
+def teacher_overview(db: Session = Depends(get_db)):
+    campuses_table = metadata.tables.get("campuses")
+    students_table = metadata.tables.get("students")
+    camps_table = metadata.tables.get("camps")
+    teachers_table = metadata.tables.get("camp_teachers")
+
+    def fetch_all(tbl):
+        if tbl is None:
+            return []
+        return [serialize_row(r) for r in db.execute(select(tbl)).fetchall()]
+
+    return {
+        "campuses": fetch_all(campuses_table),
+        "students": fetch_all(students_table),
+        "camps": fetch_all(camps_table),
+        "teachers": fetch_all(teachers_table),
+    }
+
+
 @app.get("/admin-users", tags=["admin_users"])
 def list_admin_users_alias(
     skip: int = Query(0, ge=0),
@@ -471,6 +519,54 @@ def create_admin_user_alias(payload: dict[str, Any], db: Session = Depends(get_d
     except SQLAlchemyError as e:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.put("/admin-users/{admin_id}", tags=["admin_users"])
+@app.patch("/admin-users/{admin_id}", tags=["admin_users"])
+def update_admin_user_alias(admin_id: int, payload: dict[str, Any], db: Session = Depends(get_db)):
+    admin_table = metadata.tables.get("admin_users")
+    if admin_table is None:
+        raise HTTPException(status_code=500, detail="admin_users table not loaded")
+    data = dict(payload)
+    if "password" in data and "password_hash" not in data:
+        data["password_hash"] = hashlib.sha256(str(data.pop("password")).encode("utf-8")).hexdigest()
+    valid_cols = {c.name for c in admin_table.columns if c.name != "admin_id"}
+    filtered = {k: v for k, v in data.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided to update")
+    try:
+        result = db.execute(
+            update(admin_table).where(admin_table.c.admin_id == admin_id).values(**filtered)
+        )
+        db.commit()
+        if result.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Admin user not found")
+        filtered.pop("password_hash", None)
+        return {"message": "Updated", "admin_id": admin_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/teacher/overview", tags=["teacher"])
+@app.get("/api/teacher/overview", tags=["teacher"])
+def teacher_overview(db: Session = Depends(get_db)):
+    campuses_table = metadata.tables.get("campuses")
+    students_table = metadata.tables.get("students")
+    camps_table = metadata.tables.get("camps")
+    teachers_table = metadata.tables.get("camp_teachers")
+
+    def fetch_all(tbl):
+        if tbl is None:
+            return []
+        return [serialize_row(r) for r in db.execute(select(tbl)).fetchall()]
+
+    return {
+        "campuses": fetch_all(campuses_table),
+        "students": fetch_all(students_table),
+        "camps": fetch_all(camps_table),
+        "teachers": fetch_all(teachers_table),
+    }
 
 
 @app.get("/api/tables", tags=["system"])
