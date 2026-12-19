@@ -524,6 +524,63 @@ def get_dashboard_summary(db: Session = Depends(get_db)):
     }
 
 
+def fetch_by_campus(tbl_name: str, campus_id: int | None, db: Session) -> list[dict[str, Any]]:
+    tbl = metadata.tables.get(tbl_name)
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if campus_id is not None and "campus_id" in tbl.c:
+        stmt = stmt.where(tbl.c.campus_id == campus_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/dashboard/all-summary", tags=["dashboard"])
+@app.get("/api/dashboard/all-summary", tags=["dashboard"])
+def get_dashboard_all_summary(
+    program: str = Query("all"),
+    campus_id: int | None = Query(None),
+    db: Session = Depends(get_db),
+):
+    camps = fetch_by_campus("camps", campus_id, db)
+    belt_classes = fetch_by_campus("belt_classes", campus_id, db)
+    students = fetch_by_campus("students", campus_id, db)
+    makeup = fetch_by_campus("makeup_sessions", campus_id, db)
+    return {
+        "program": program,
+        "campus_id": campus_id,
+        "camps": camps,
+        "belt_classes": belt_classes,
+        "students": students,
+        "makeup_sessions": makeup,
+        "counts": {
+            "camps": len(camps),
+            "belt_classes": len(belt_classes),
+            "students": len(students),
+            "makeup_sessions": len(makeup),
+        },
+    }
+
+
+@app.get("/belts/classes", tags=["belts"])
+@app.get("/api/belts/classes", tags=["belts"])
+def get_belt_classes(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("belt_classes", campus_id, db)
+
+
+@app.get("/belts/classes/overview", tags=["belts"])
+@app.get("/api/belts/classes/overview", tags=["belts"])
+def get_belt_classes_overview(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    classes = fetch_by_campus("belt_classes", campus_id, db)
+    belts = fetch_by_campus("belts", None, db)
+    return {"classes": classes, "belts": belts, "count": len(classes)}
+
+
+@app.get("/makeup", tags=["makeup"])
+@app.get("/api/makeup", tags=["makeup"])
+def get_makeup_sessions(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("makeup_sessions", campus_id, db)
+
+
 @app.get("/admin-users", tags=["admin_users"])
 def list_admin_users_alias(
     skip: int = Query(0, ge=0),
@@ -693,6 +750,63 @@ def get_dashboard_summary(db: Session = Depends(get_db)):
         "students": count_rows("students"),
         "admin_users": count_rows("admin_users"),
     }
+
+
+def fetch_by_campus(tbl_name: str, campus_id: int | None, db: Session) -> list[dict[str, Any]]:
+    tbl = metadata.tables.get(tbl_name)
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if campus_id is not None and "campus_id" in tbl.c:
+        stmt = stmt.where(tbl.c.campus_id == campus_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/dashboard/all-summary", tags=["dashboard"])
+@app.get("/api/dashboard/all-summary", tags=["dashboard"])
+def get_dashboard_all_summary(
+    program: str = Query("all"),
+    campus_id: int | None = Query(None),
+    db: Session = Depends(get_db),
+):
+    camps = fetch_by_campus("camps", campus_id, db)
+    belt_classes = fetch_by_campus("belt_classes", campus_id, db)
+    students = fetch_by_campus("students", campus_id, db)
+    makeup = fetch_by_campus("makeup_sessions", campus_id, db)
+    return {
+        "program": program,
+        "campus_id": campus_id,
+        "camps": camps,
+        "belt_classes": belt_classes,
+        "students": students,
+        "makeup_sessions": makeup,
+        "counts": {
+            "camps": len(camps),
+            "belt_classes": len(belt_classes),
+            "students": len(students),
+            "makeup_sessions": len(makeup),
+        },
+    }
+
+
+@app.get("/belts/classes", tags=["belts"])
+@app.get("/api/belts/classes", tags=["belts"])
+def get_belt_classes(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("belt_classes", campus_id, db)
+
+
+@app.get("/belts/classes/overview", tags=["belts"])
+@app.get("/api/belts/classes/overview", tags=["belts"])
+def get_belt_classes_overview(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    classes = fetch_by_campus("belt_classes", campus_id, db)
+    belts = fetch_by_campus("belts", None, db)
+    return {"classes": classes, "belts": belts, "count": len(classes)}
+
+
+@app.get("/makeup", tags=["makeup"])
+@app.get("/api/makeup", tags=["makeup"])
+def get_makeup_sessions(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("makeup_sessions", campus_id, db)
 
 
 @app.get("/api/tables", tags=["system"])
