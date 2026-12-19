@@ -410,6 +410,29 @@ def list_admin_users_alias(
     return {"count": len(data), "data": data}
 
 
+@app.post("/admin-users", status_code=201, tags=["admin_users"])
+def create_admin_user_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    admin_table = metadata.tables.get("admin_users")
+    if admin_table is None:
+        raise HTTPException(status_code=500, detail="admin_users table not loaded")
+    data = dict(payload)
+    if "password" in data and "password_hash" not in data:
+        data["password_hash"] = hashlib.sha256(str(data.pop("password")).encode("utf-8")).hexdigest()
+    valid_cols = {c.name for c in admin_table.columns}
+    filtered = {k: v for k, v in data.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(admin_table).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        filtered.pop("password_hash", None)
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
 @app.get("/api/tables", tags=["system"])
 def list_tables():
     return {
