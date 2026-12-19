@@ -351,11 +351,25 @@ def parent_login_json(payload: dict[str, Any], db: Session = Depends(get_db)):
 
 
 @app.get("/api/campuses/summary", tags=["campuses"])
+@app.get("/campuses/summary", tags=["campuses"])
 def campuses_summary(db: Session = Depends(get_db)):
     campuses_table = metadata.tables.get("campuses")
     if campuses_table is None:
         return {"data": [], "count": 0}
     rows = db.execute(select(campuses_table)).fetchall()
+    return {"count": len(rows), "data": [serialize_row(r) for r in rows]}
+
+
+@app.get("/campuses", tags=["campuses"])
+def list_campuses_alias(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=500),
+    db: Session = Depends(get_db),
+):
+    campuses_table = metadata.tables.get("campuses")
+    if campuses_table is None:
+        return {"data": [], "count": 0}
+    rows = db.execute(select(campuses_table).offset(skip).limit(limit)).fetchall()
     return {"count": len(rows), "data": [serialize_row(r) for r in rows]}
 
 
