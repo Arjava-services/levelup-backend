@@ -702,6 +702,10 @@ def create_expense(payload: dict[str, Any], db: Session = Depends(get_db)):
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "date" in valid_cols and not filtered.get("date"):
+        filtered["date"] = date.today().isoformat()
+    if "purpose" in valid_cols and not filtered.get("purpose"):
+        filtered["purpose"] = ""
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -1064,6 +1068,10 @@ def create_expense(payload: dict[str, Any], db: Session = Depends(get_db)):
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "date" in valid_cols and not filtered.get("date"):
+        filtered["date"] = date.today().isoformat()
+    if "purpose" in valid_cols and not filtered.get("purpose"):
+        filtered["purpose"] = ""
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -1607,6 +1615,10 @@ def create_expense(payload: dict[str, Any], db: Session = Depends(get_db)):
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "date" in valid_cols and not filtered.get("date"):
+        filtered["date"] = date.today().isoformat()
+    if "purpose" in valid_cols and not filtered.get("purpose"):
+        filtered["purpose"] = ""
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -2002,6 +2014,10 @@ def create_expense(payload: dict[str, Any], db: Session = Depends(get_db)):
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "date" in valid_cols and not filtered.get("date"):
+        filtered["date"] = date.today().isoformat()
+    if "purpose" in valid_cols and not filtered.get("purpose"):
+        filtered["purpose"] = ""
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -2364,6 +2380,10 @@ def create_expense(payload: dict[str, Any], db: Session = Depends(get_db)):
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "date" in valid_cols and not filtered.get("date"):
+        filtered["date"] = date.today().isoformat()
+    if "purpose" in valid_cols and not filtered.get("purpose"):
+        filtered["purpose"] = ""
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -2907,6 +2927,10 @@ def create_expense(payload: dict[str, Any], db: Session = Depends(get_db)):
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "date" in valid_cols and not filtered.get("date"):
+        filtered["date"] = date.today().isoformat()
+    if "purpose" in valid_cols and not filtered.get("purpose"):
+        filtered["purpose"] = ""
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
