@@ -397,6 +397,64 @@ def create_campus_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
+@app.get("/belt-classes/{class_id}", tags=["belts"])
+def get_belt_class_by_id(class_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_classes")
+    if tbl is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    row = db.execute(select(tbl).where(tbl.c.class_id == class_id)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Belt class not found")
+    return serialize_row(row)
+
+
+@app.get("/classes/{class_id}/sprints", tags=["belts"])
+def get_class_sprints_alias(class_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("class_sprints")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/belts/{belt_id}", tags=["belts"])
+def get_belt_by_id(belt_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belts")
+    if tbl is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    row = db.execute(select(tbl).where(tbl.c.belt_id == belt_id)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Belt not found")
+    return serialize_row(row)
+
+
+@app.get("/belt-weekly-reports", tags=["reports"])
+def get_belt_weekly_reports(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("belt_weekly_reports", campus_id, db)
+
+
+@app.get("/tasks", tags=["tasks"])
+def get_tasks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("internal_notes", campus_id, db)
+
+
+@app.get("/schedule", tags=["schedule"])
+def get_schedule_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("campus_calendar_settings", campus_id, db)
+
+
+@app.get("/settings", tags=["settings"])
+def get_settings_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("campus_calendar_settings", campus_id, db)
+
+
+@app.get("/feedbacks", tags=["feedbacks"])
+def get_feedbacks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parent_feedbacks", campus_id, db)
+
+
 @app.put("/admin-users/{admin_id}", tags=["admin_users"])
 @app.patch("/admin-users/{admin_id}", tags=["admin_users"])
 def update_admin_user_alias(admin_id: int, payload: dict[str, Any], db: Session = Depends(get_db)):
@@ -422,6 +480,64 @@ def update_admin_user_alias(admin_id: int, payload: dict[str, Any], db: Session 
     except SQLAlchemyError as e:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/belt-classes/{class_id}", tags=["belts"])
+def get_belt_class_by_id(class_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_classes")
+    if tbl is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    row = db.execute(select(tbl).where(tbl.c.class_id == class_id)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Belt class not found")
+    return serialize_row(row)
+
+
+@app.get("/classes/{class_id}/sprints", tags=["belts"])
+def get_class_sprints_alias(class_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("class_sprints")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/belts/{belt_id}", tags=["belts"])
+def get_belt_by_id(belt_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belts")
+    if tbl is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    row = db.execute(select(tbl).where(tbl.c.belt_id == belt_id)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Belt not found")
+    return serialize_row(row)
+
+
+@app.get("/belt-weekly-reports", tags=["reports"])
+def get_belt_weekly_reports(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("belt_weekly_reports", campus_id, db)
+
+
+@app.get("/tasks", tags=["tasks"])
+def get_tasks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("internal_notes", campus_id, db)
+
+
+@app.get("/schedule", tags=["schedule"])
+def get_schedule_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("campus_calendar_settings", campus_id, db)
+
+
+@app.get("/settings", tags=["settings"])
+def get_settings_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("campus_calendar_settings", campus_id, db)
+
+
+@app.get("/feedbacks", tags=["feedbacks"])
+def get_feedbacks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parent_feedbacks", campus_id, db)
 
 
 @app.get("/teacher/overview", tags=["teacher"])
@@ -629,6 +745,64 @@ def create_belt_class_alias(payload: dict[str, Any], db: Session = Depends(get_d
     except SQLAlchemyError as e:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/belt-classes/{class_id}", tags=["belts"])
+def get_belt_class_by_id(class_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_classes")
+    if tbl is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    row = db.execute(select(tbl).where(tbl.c.class_id == class_id)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Belt class not found")
+    return serialize_row(row)
+
+
+@app.get("/classes/{class_id}/sprints", tags=["belts"])
+def get_class_sprints_alias(class_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("class_sprints")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/belts/{belt_id}", tags=["belts"])
+def get_belt_by_id(belt_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belts")
+    if tbl is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    row = db.execute(select(tbl).where(tbl.c.belt_id == belt_id)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Belt not found")
+    return serialize_row(row)
+
+
+@app.get("/belt-weekly-reports", tags=["reports"])
+def get_belt_weekly_reports(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("belt_weekly_reports", campus_id, db)
+
+
+@app.get("/tasks", tags=["tasks"])
+def get_tasks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("internal_notes", campus_id, db)
+
+
+@app.get("/schedule", tags=["schedule"])
+def get_schedule_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("campus_calendar_settings", campus_id, db)
+
+
+@app.get("/settings", tags=["settings"])
+def get_settings_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("campus_calendar_settings", campus_id, db)
+
+
+@app.get("/feedbacks", tags=["feedbacks"])
+def get_feedbacks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parent_feedbacks", campus_id, db)
 
 
 @app.get("/admin-users", tags=["admin_users"])
@@ -691,6 +865,64 @@ def create_admin_user_alias(payload: dict[str, Any], db: Session = Depends(get_d
         raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
+@app.get("/belt-classes/{class_id}", tags=["belts"])
+def get_belt_class_by_id(class_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_classes")
+    if tbl is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    row = db.execute(select(tbl).where(tbl.c.class_id == class_id)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Belt class not found")
+    return serialize_row(row)
+
+
+@app.get("/classes/{class_id}/sprints", tags=["belts"])
+def get_class_sprints_alias(class_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("class_sprints")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/belts/{belt_id}", tags=["belts"])
+def get_belt_by_id(belt_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belts")
+    if tbl is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    row = db.execute(select(tbl).where(tbl.c.belt_id == belt_id)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Belt not found")
+    return serialize_row(row)
+
+
+@app.get("/belt-weekly-reports", tags=["reports"])
+def get_belt_weekly_reports(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("belt_weekly_reports", campus_id, db)
+
+
+@app.get("/tasks", tags=["tasks"])
+def get_tasks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("internal_notes", campus_id, db)
+
+
+@app.get("/schedule", tags=["schedule"])
+def get_schedule_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("campus_calendar_settings", campus_id, db)
+
+
+@app.get("/settings", tags=["settings"])
+def get_settings_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("campus_calendar_settings", campus_id, db)
+
+
+@app.get("/feedbacks", tags=["feedbacks"])
+def get_feedbacks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parent_feedbacks", campus_id, db)
+
+
 @app.put("/admin-users/{admin_id}", tags=["admin_users"])
 @app.patch("/admin-users/{admin_id}", tags=["admin_users"])
 def update_admin_user_alias(admin_id: int, payload: dict[str, Any], db: Session = Depends(get_db)):
@@ -716,6 +948,64 @@ def update_admin_user_alias(admin_id: int, payload: dict[str, Any], db: Session 
     except SQLAlchemyError as e:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/belt-classes/{class_id}", tags=["belts"])
+def get_belt_class_by_id(class_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_classes")
+    if tbl is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    row = db.execute(select(tbl).where(tbl.c.class_id == class_id)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Belt class not found")
+    return serialize_row(row)
+
+
+@app.get("/classes/{class_id}/sprints", tags=["belts"])
+def get_class_sprints_alias(class_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("class_sprints")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/belts/{belt_id}", tags=["belts"])
+def get_belt_by_id(belt_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belts")
+    if tbl is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    row = db.execute(select(tbl).where(tbl.c.belt_id == belt_id)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Belt not found")
+    return serialize_row(row)
+
+
+@app.get("/belt-weekly-reports", tags=["reports"])
+def get_belt_weekly_reports(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("belt_weekly_reports", campus_id, db)
+
+
+@app.get("/tasks", tags=["tasks"])
+def get_tasks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("internal_notes", campus_id, db)
+
+
+@app.get("/schedule", tags=["schedule"])
+def get_schedule_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("campus_calendar_settings", campus_id, db)
+
+
+@app.get("/settings", tags=["settings"])
+def get_settings_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("campus_calendar_settings", campus_id, db)
+
+
+@app.get("/feedbacks", tags=["feedbacks"])
+def get_feedbacks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parent_feedbacks", campus_id, db)
 
 
 @app.get("/teacher/overview", tags=["teacher"])
@@ -923,6 +1213,64 @@ def create_belt_class_alias(payload: dict[str, Any], db: Session = Depends(get_d
     except SQLAlchemyError as e:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/belt-classes/{class_id}", tags=["belts"])
+def get_belt_class_by_id(class_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_classes")
+    if tbl is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    row = db.execute(select(tbl).where(tbl.c.class_id == class_id)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Belt class not found")
+    return serialize_row(row)
+
+
+@app.get("/classes/{class_id}/sprints", tags=["belts"])
+def get_class_sprints_alias(class_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("class_sprints")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/belts/{belt_id}", tags=["belts"])
+def get_belt_by_id(belt_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belts")
+    if tbl is None:
+        raise HTTPException(status_code=404, detail="Not found")
+    row = db.execute(select(tbl).where(tbl.c.belt_id == belt_id)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Belt not found")
+    return serialize_row(row)
+
+
+@app.get("/belt-weekly-reports", tags=["reports"])
+def get_belt_weekly_reports(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("belt_weekly_reports", campus_id, db)
+
+
+@app.get("/tasks", tags=["tasks"])
+def get_tasks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("internal_notes", campus_id, db)
+
+
+@app.get("/schedule", tags=["schedule"])
+def get_schedule_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("campus_calendar_settings", campus_id, db)
+
+
+@app.get("/settings", tags=["settings"])
+def get_settings_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("campus_calendar_settings", campus_id, db)
+
+
+@app.get("/feedbacks", tags=["feedbacks"])
+def get_feedbacks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parent_feedbacks", campus_id, db)
 
 
 @app.get("/api/tables", tags=["system"])
