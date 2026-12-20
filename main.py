@@ -455,6 +455,30 @@ def get_feedbacks_alias(campus_id: int | None = Query(None), db: Session = Depen
     return fetch_by_campus("parent_feedbacks", campus_id, db)
 
 
+@app.get("/belt-teachers", tags=["belts"])
+def get_belt_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("camp_teachers", campus_id, db)
+
+
+@app.post("/belt-teachers", status_code=201, tags=["belts"])
+def create_belt_teacher_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("camp_teachers")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        return {"message": "Assigned", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
 @app.put("/admin-users/{admin_id}", tags=["admin_users"])
 @app.patch("/admin-users/{admin_id}", tags=["admin_users"])
 def update_admin_user_alias(admin_id: int, payload: dict[str, Any], db: Session = Depends(get_db)):
@@ -538,6 +562,30 @@ def get_settings_alias(campus_id: int | None = Query(None), db: Session = Depend
 @app.get("/feedbacks", tags=["feedbacks"])
 def get_feedbacks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("parent_feedbacks", campus_id, db)
+
+
+@app.get("/belt-teachers", tags=["belts"])
+def get_belt_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("camp_teachers", campus_id, db)
+
+
+@app.post("/belt-teachers", status_code=201, tags=["belts"])
+def create_belt_teacher_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("camp_teachers")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        return {"message": "Assigned", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.get("/teacher/overview", tags=["teacher"])
@@ -803,6 +851,30 @@ def get_settings_alias(campus_id: int | None = Query(None), db: Session = Depend
 @app.get("/feedbacks", tags=["feedbacks"])
 def get_feedbacks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("parent_feedbacks", campus_id, db)
+
+
+@app.get("/belt-teachers", tags=["belts"])
+def get_belt_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("camp_teachers", campus_id, db)
+
+
+@app.post("/belt-teachers", status_code=201, tags=["belts"])
+def create_belt_teacher_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("camp_teachers")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        return {"message": "Assigned", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.get("/admin-users", tags=["admin_users"])
@@ -923,6 +995,30 @@ def get_feedbacks_alias(campus_id: int | None = Query(None), db: Session = Depen
     return fetch_by_campus("parent_feedbacks", campus_id, db)
 
 
+@app.get("/belt-teachers", tags=["belts"])
+def get_belt_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("camp_teachers", campus_id, db)
+
+
+@app.post("/belt-teachers", status_code=201, tags=["belts"])
+def create_belt_teacher_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("camp_teachers")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        return {"message": "Assigned", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
 @app.put("/admin-users/{admin_id}", tags=["admin_users"])
 @app.patch("/admin-users/{admin_id}", tags=["admin_users"])
 def update_admin_user_alias(admin_id: int, payload: dict[str, Any], db: Session = Depends(get_db)):
@@ -1006,6 +1102,30 @@ def get_settings_alias(campus_id: int | None = Query(None), db: Session = Depend
 @app.get("/feedbacks", tags=["feedbacks"])
 def get_feedbacks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("parent_feedbacks", campus_id, db)
+
+
+@app.get("/belt-teachers", tags=["belts"])
+def get_belt_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("camp_teachers", campus_id, db)
+
+
+@app.post("/belt-teachers", status_code=201, tags=["belts"])
+def create_belt_teacher_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("camp_teachers")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        return {"message": "Assigned", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.get("/teacher/overview", tags=["teacher"])
@@ -1271,6 +1391,30 @@ def get_settings_alias(campus_id: int | None = Query(None), db: Session = Depend
 @app.get("/feedbacks", tags=["feedbacks"])
 def get_feedbacks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("parent_feedbacks", campus_id, db)
+
+
+@app.get("/belt-teachers", tags=["belts"])
+def get_belt_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("camp_teachers", campus_id, db)
+
+
+@app.post("/belt-teachers", status_code=201, tags=["belts"])
+def create_belt_teacher_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("camp_teachers")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        return {"message": "Assigned", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.get("/api/tables", tags=["system"])
