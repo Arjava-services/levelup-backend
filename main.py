@@ -613,8 +613,19 @@ def create_student_alias(payload: dict[str, Any], db: Session = Depends(get_db))
     tbl = metadata.tables.get("students")
     if tbl is None:
         raise HTTPException(status_code=500, detail="students table not loaded")
+    data = dict(payload)
+    if "name" in data and "first_name" not in data:
+        data["first_name"] = data["name"]
     valid_cols = {c.name for c in tbl.columns}
-    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    filtered = {k: v for k, v in data.items() if k in valid_cols}
+    if "parent_id" in filtered and str(filtered["parent_id"]).isdigit():
+        filtered["parent_id"] = int(filtered["parent_id"])
+    elif "parent_id" in valid_cols:
+        parents_tbl = metadata.tables.get("parents")
+        if parents_tbl is not None:
+            first_parent = db.execute(select(parents_tbl.c.parent_id).limit(1)).fetchone()
+            if first_parent:
+                filtered["parent_id"] = first_parent[0]
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -979,8 +990,19 @@ def create_student_alias(payload: dict[str, Any], db: Session = Depends(get_db))
     tbl = metadata.tables.get("students")
     if tbl is None:
         raise HTTPException(status_code=500, detail="students table not loaded")
+    data = dict(payload)
+    if "name" in data and "first_name" not in data:
+        data["first_name"] = data["name"]
     valid_cols = {c.name for c in tbl.columns}
-    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    filtered = {k: v for k, v in data.items() if k in valid_cols}
+    if "parent_id" in filtered and str(filtered["parent_id"]).isdigit():
+        filtered["parent_id"] = int(filtered["parent_id"])
+    elif "parent_id" in valid_cols:
+        parents_tbl = metadata.tables.get("parents")
+        if parents_tbl is not None:
+            first_parent = db.execute(select(parents_tbl.c.parent_id).limit(1)).fetchone()
+            if first_parent:
+                filtered["parent_id"] = first_parent[0]
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -1526,8 +1548,19 @@ def create_student_alias(payload: dict[str, Any], db: Session = Depends(get_db))
     tbl = metadata.tables.get("students")
     if tbl is None:
         raise HTTPException(status_code=500, detail="students table not loaded")
+    data = dict(payload)
+    if "name" in data and "first_name" not in data:
+        data["first_name"] = data["name"]
     valid_cols = {c.name for c in tbl.columns}
-    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    filtered = {k: v for k, v in data.items() if k in valid_cols}
+    if "parent_id" in filtered and str(filtered["parent_id"]).isdigit():
+        filtered["parent_id"] = int(filtered["parent_id"])
+    elif "parent_id" in valid_cols:
+        parents_tbl = metadata.tables.get("parents")
+        if parents_tbl is not None:
+            first_parent = db.execute(select(parents_tbl.c.parent_id).limit(1)).fetchone()
+            if first_parent:
+                filtered["parent_id"] = first_parent[0]
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -1925,8 +1958,19 @@ def create_student_alias(payload: dict[str, Any], db: Session = Depends(get_db))
     tbl = metadata.tables.get("students")
     if tbl is None:
         raise HTTPException(status_code=500, detail="students table not loaded")
+    data = dict(payload)
+    if "name" in data and "first_name" not in data:
+        data["first_name"] = data["name"]
     valid_cols = {c.name for c in tbl.columns}
-    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    filtered = {k: v for k, v in data.items() if k in valid_cols}
+    if "parent_id" in filtered and str(filtered["parent_id"]).isdigit():
+        filtered["parent_id"] = int(filtered["parent_id"])
+    elif "parent_id" in valid_cols:
+        parents_tbl = metadata.tables.get("parents")
+        if parents_tbl is not None:
+            first_parent = db.execute(select(parents_tbl.c.parent_id).limit(1)).fetchone()
+            if first_parent:
+                filtered["parent_id"] = first_parent[0]
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -2291,8 +2335,19 @@ def create_student_alias(payload: dict[str, Any], db: Session = Depends(get_db))
     tbl = metadata.tables.get("students")
     if tbl is None:
         raise HTTPException(status_code=500, detail="students table not loaded")
+    data = dict(payload)
+    if "name" in data and "first_name" not in data:
+        data["first_name"] = data["name"]
     valid_cols = {c.name for c in tbl.columns}
-    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    filtered = {k: v for k, v in data.items() if k in valid_cols}
+    if "parent_id" in filtered and str(filtered["parent_id"]).isdigit():
+        filtered["parent_id"] = int(filtered["parent_id"])
+    elif "parent_id" in valid_cols:
+        parents_tbl = metadata.tables.get("parents")
+        if parents_tbl is not None:
+            first_parent = db.execute(select(parents_tbl.c.parent_id).limit(1)).fetchone()
+            if first_parent:
+                filtered["parent_id"] = first_parent[0]
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -2838,8 +2893,19 @@ def create_student_alias(payload: dict[str, Any], db: Session = Depends(get_db))
     tbl = metadata.tables.get("students")
     if tbl is None:
         raise HTTPException(status_code=500, detail="students table not loaded")
+    data = dict(payload)
+    if "name" in data and "first_name" not in data:
+        data["first_name"] = data["name"]
     valid_cols = {c.name for c in tbl.columns}
-    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    filtered = {k: v for k, v in data.items() if k in valid_cols}
+    if "parent_id" in filtered and str(filtered["parent_id"]).isdigit():
+        filtered["parent_id"] = int(filtered["parent_id"])
+    elif "parent_id" in valid_cols:
+        parents_tbl = metadata.tables.get("parents")
+        if parents_tbl is not None:
+            first_parent = db.execute(select(parents_tbl.c.parent_id).limit(1)).fetchone()
+            if first_parent:
+                filtered["parent_id"] = first_parent[0]
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
