@@ -384,24 +384,8 @@ def create_campus_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
     if "email" in valid_cols and not filtered.get("email"):
         filtered["email"] = ""
-    if "email" in valid_cols and not filtered.get("email"):
-        filtered["email"] = f"user-{int(time.time())}@levelup.local"
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
-
-    email_val = str(filtered.get("email", "")).strip().lower()
-    if email_val:
-        existing = db.execute(
-            select(admin_table).where(func.lower(admin_table.c.email) == email_val)
-        ).fetchone()
-        if existing:
-            existing_data = serialize_row(existing)
-            existing_data.pop("password_hash", None)
-            return {
-                "message": "Already exists",
-                "id": existing_data.get("admin_id"),
-                "data": existing_data,
-            }
 
     try:
         result = db.execute(insert(campuses_table).values(**filtered))
