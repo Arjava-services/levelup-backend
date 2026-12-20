@@ -1695,6 +1695,7 @@ def create_belt_teacher_alias(payload: dict[str, Any], db: Session = Depends(get
 
 
 @app.get("/admin-users", tags=["admin_users"])
+@app.get("/api/admin-users", tags=["admin_users"])
 def list_admin_users_alias(
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=500),
