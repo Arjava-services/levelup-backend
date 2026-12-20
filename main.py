@@ -589,6 +589,7 @@ def get_belt_parent_engagement(campus_id: int | None = Query(None), db: Session 
 
 
 @app.get("/camp-teachers", tags=["camps"])
+@app.get("/api/camp-teachers", tags=["camps"])
 def get_camp_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("camp_teachers", campus_id, db)
 
@@ -599,6 +600,7 @@ def get_camps_alias(campus_id: int | None = Query(None), db: Session = Depends(g
 
 
 @app.get("/partner/classes", tags=["partner"])
+@app.get("/api/partner/classes", tags=["partner"])
 def get_partner_classes_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("partner_class_enrollments", campus_id, db)
 
@@ -966,6 +968,7 @@ def get_belt_parent_engagement(campus_id: int | None = Query(None), db: Session 
 
 
 @app.get("/camp-teachers", tags=["camps"])
+@app.get("/api/camp-teachers", tags=["camps"])
 def get_camp_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("camp_teachers", campus_id, db)
 
@@ -976,6 +979,7 @@ def get_camps_alias(campus_id: int | None = Query(None), db: Session = Depends(g
 
 
 @app.get("/partner/classes", tags=["partner"])
+@app.get("/api/partner/classes", tags=["partner"])
 def get_partner_classes_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("partner_class_enrollments", campus_id, db)
 
@@ -1524,6 +1528,7 @@ def get_belt_parent_engagement(campus_id: int | None = Query(None), db: Session 
 
 
 @app.get("/camp-teachers", tags=["camps"])
+@app.get("/api/camp-teachers", tags=["camps"])
 def get_camp_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("camp_teachers", campus_id, db)
 
@@ -1534,6 +1539,7 @@ def get_camps_alias(campus_id: int | None = Query(None), db: Session = Depends(g
 
 
 @app.get("/partner/classes", tags=["partner"])
+@app.get("/api/partner/classes", tags=["partner"])
 def get_partner_classes_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("partner_class_enrollments", campus_id, db)
 
@@ -1707,6 +1713,7 @@ def list_admin_users_alias(
 
 
 @app.post("/admin-users", status_code=201, tags=["admin_users"])
+@app.post("/api/admin-users", status_code=201, tags=["admin_users"])
 def create_admin_user_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
     admin_table = metadata.tables.get("admin_users")
     if admin_table is None:
@@ -1934,6 +1941,7 @@ def get_belt_parent_engagement(campus_id: int | None = Query(None), db: Session 
 
 
 @app.get("/camp-teachers", tags=["camps"])
+@app.get("/api/camp-teachers", tags=["camps"])
 def get_camp_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("camp_teachers", campus_id, db)
 
@@ -1944,6 +1952,7 @@ def get_camps_alias(campus_id: int | None = Query(None), db: Session = Depends(g
 
 
 @app.get("/partner/classes", tags=["partner"])
+@app.get("/api/partner/classes", tags=["partner"])
 def get_partner_classes_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("partner_class_enrollments", campus_id, db)
 
@@ -2311,6 +2320,7 @@ def get_belt_parent_engagement(campus_id: int | None = Query(None), db: Session 
 
 
 @app.get("/camp-teachers", tags=["camps"])
+@app.get("/api/camp-teachers", tags=["camps"])
 def get_camp_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("camp_teachers", campus_id, db)
 
@@ -2321,6 +2331,7 @@ def get_camps_alias(campus_id: int | None = Query(None), db: Session = Depends(g
 
 
 @app.get("/partner/classes", tags=["partner"])
+@app.get("/api/partner/classes", tags=["partner"])
 def get_partner_classes_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("partner_class_enrollments", campus_id, db)
 
@@ -2869,6 +2880,7 @@ def get_belt_parent_engagement(campus_id: int | None = Query(None), db: Session 
 
 
 @app.get("/camp-teachers", tags=["camps"])
+@app.get("/api/camp-teachers", tags=["camps"])
 def get_camp_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("camp_teachers", campus_id, db)
 
@@ -2879,6 +2891,7 @@ def get_camps_alias(campus_id: int | None = Query(None), db: Session = Depends(g
 
 
 @app.get("/partner/classes", tags=["partner"])
+@app.get("/api/partner/classes", tags=["partner"])
 def get_partner_classes_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("partner_class_enrollments", campus_id, db)
 
