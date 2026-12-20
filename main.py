@@ -419,7 +419,7 @@ def get_class_sprints_alias(class_id: int, db: Session = Depends(get_db)):
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
 
 
-@app.get("/belts/{belt_id}", tags=["belts"])
+@app.get("/belts/{belt_id:int}", tags=["belts"])
 def get_belt_by_id(belt_id: int, db: Session = Depends(get_db)):
     tbl = metadata.tables.get("belts")
     if tbl is None:
@@ -528,7 +528,7 @@ def get_class_sprints_alias(class_id: int, db: Session = Depends(get_db)):
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
 
 
-@app.get("/belts/{belt_id}", tags=["belts"])
+@app.get("/belts/{belt_id:int}", tags=["belts"])
 def get_belt_by_id(belt_id: int, db: Session = Depends(get_db)):
     tbl = metadata.tables.get("belts")
     if tbl is None:
@@ -817,7 +817,7 @@ def get_class_sprints_alias(class_id: int, db: Session = Depends(get_db)):
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
 
 
-@app.get("/belts/{belt_id}", tags=["belts"])
+@app.get("/belts/{belt_id:int}", tags=["belts"])
 def get_belt_by_id(belt_id: int, db: Session = Depends(get_db)):
     tbl = metadata.tables.get("belts")
     if tbl is None:
@@ -959,7 +959,7 @@ def get_class_sprints_alias(class_id: int, db: Session = Depends(get_db)):
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
 
 
-@app.get("/belts/{belt_id}", tags=["belts"])
+@app.get("/belts/{belt_id:int}", tags=["belts"])
 def get_belt_by_id(belt_id: int, db: Session = Depends(get_db)):
     tbl = metadata.tables.get("belts")
     if tbl is None:
@@ -1068,7 +1068,7 @@ def get_class_sprints_alias(class_id: int, db: Session = Depends(get_db)):
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
 
 
-@app.get("/belts/{belt_id}", tags=["belts"])
+@app.get("/belts/{belt_id:int}", tags=["belts"])
 def get_belt_by_id(belt_id: int, db: Session = Depends(get_db)):
     tbl = metadata.tables.get("belts")
     if tbl is None:
@@ -1357,7 +1357,7 @@ def get_class_sprints_alias(class_id: int, db: Session = Depends(get_db)):
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
 
 
-@app.get("/belts/{belt_id}", tags=["belts"])
+@app.get("/belts/{belt_id:int}", tags=["belts"])
 def get_belt_by_id(belt_id: int, db: Session = Depends(get_db)):
     tbl = metadata.tables.get("belts")
     if tbl is None:
