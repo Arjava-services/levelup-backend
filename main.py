@@ -529,6 +529,21 @@ def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
 
 
+@app.get("/marketing/recipients", tags=["marketing"])
+def get_marketing_recipients(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parents", campus_id, db)
+
+
+@app.get("/marketing/campaigns", tags=["marketing"])
+def get_marketing_campaigns():
+    return []
+
+
+@app.get("/marketing/templates", tags=["marketing"])
+def get_marketing_templates():
+    return []
+
+
 @app.post("/expenses/upload-receipts", tags=["finance"])
 def upload_expense_receipts():
     return {"message": "Uploaded", "urls": []}
@@ -744,6 +759,21 @@ def get_belt_class_attendance(
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.get("/marketing/recipients", tags=["marketing"])
+def get_marketing_recipients(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parents", campus_id, db)
+
+
+@app.get("/marketing/campaigns", tags=["marketing"])
+def get_marketing_campaigns():
+    return []
+
+
+@app.get("/marketing/templates", tags=["marketing"])
+def get_marketing_templates():
+    return []
 
 
 @app.post("/expenses/upload-receipts", tags=["finance"])
@@ -1141,6 +1171,21 @@ def get_belt_class_attendance(
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.get("/marketing/recipients", tags=["marketing"])
+def get_marketing_recipients(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parents", campus_id, db)
+
+
+@app.get("/marketing/campaigns", tags=["marketing"])
+def get_marketing_campaigns():
+    return []
+
+
+@app.get("/marketing/templates", tags=["marketing"])
+def get_marketing_templates():
+    return []
 
 
 @app.post("/expenses/upload-receipts", tags=["finance"])
@@ -1393,6 +1438,21 @@ def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
 
 
+@app.get("/marketing/recipients", tags=["marketing"])
+def get_marketing_recipients(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parents", campus_id, db)
+
+
+@app.get("/marketing/campaigns", tags=["marketing"])
+def get_marketing_campaigns():
+    return []
+
+
+@app.get("/marketing/templates", tags=["marketing"])
+def get_marketing_templates():
+    return []
+
+
 @app.post("/expenses/upload-receipts", tags=["finance"])
 def upload_expense_receipts():
     return {"message": "Uploaded", "urls": []}
@@ -1608,6 +1668,21 @@ def get_belt_class_attendance(
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.get("/marketing/recipients", tags=["marketing"])
+def get_marketing_recipients(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parents", campus_id, db)
+
+
+@app.get("/marketing/campaigns", tags=["marketing"])
+def get_marketing_campaigns():
+    return []
+
+
+@app.get("/marketing/templates", tags=["marketing"])
+def get_marketing_templates():
+    return []
 
 
 @app.post("/expenses/upload-receipts", tags=["finance"])
@@ -2005,6 +2080,21 @@ def get_belt_class_attendance(
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.get("/marketing/recipients", tags=["marketing"])
+def get_marketing_recipients(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parents", campus_id, db)
+
+
+@app.get("/marketing/campaigns", tags=["marketing"])
+def get_marketing_campaigns():
+    return []
+
+
+@app.get("/marketing/templates", tags=["marketing"])
+def get_marketing_templates():
+    return []
 
 
 @app.post("/expenses/upload-receipts", tags=["finance"])
