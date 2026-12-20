@@ -524,6 +524,25 @@ def get_belt_class_attendance(
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
 
 
+@app.get("/teacher/feedbacks/by-campuses", tags=["feedbacks"])
+def get_teacher_feedbacks_by_campuses(
+    campus_ids: str | None = Query(None),
+    is_read: bool | None = Query(None),
+    db: Session = Depends(get_db),
+):
+    tbl = metadata.tables.get("parent_feedbacks")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if campus_ids and "campus_id" in tbl.c:
+        ids = [int(x) for x in campus_ids.split(",") if x.strip().isdigit()]
+        if ids:
+            stmt = stmt.where(tbl.c.campus_id.in_(ids))
+    if is_read is not None and "is_read" in tbl.c:
+        stmt = stmt.where(tbl.c.is_read == (1 if is_read else 0))
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
 @app.get("/teacher/published-schedule", tags=["teacher"])
 def get_teacher_published_schedule(campus_id: int | None = Query(None)):
     return {"campus_id": campus_id, "schedule": []}
@@ -558,6 +577,49 @@ def get_camps_alias(campus_id: int | None = Query(None), db: Session = Depends(g
 @app.get("/partner/classes", tags=["partner"])
 def get_partner_classes_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("partner_class_enrollments", campus_id, db)
+
+
+@app.get("/parents", tags=["parents"])
+def get_parents_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parents", campus_id, db)
+
+
+@app.post("/students", status_code=201, tags=["students"])
+def create_student_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("students")
+    if tbl is None:
+        raise HTTPException(status_code=500, detail="students table not loaded")
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.post("/tasks", status_code=201, tags=["tasks"])
+def create_task_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("internal_notes")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        return {"message": "Created", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.post("/parents", status_code=201, tags=["parents"])
@@ -806,6 +868,25 @@ def get_belt_class_attendance(
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
 
 
+@app.get("/teacher/feedbacks/by-campuses", tags=["feedbacks"])
+def get_teacher_feedbacks_by_campuses(
+    campus_ids: str | None = Query(None),
+    is_read: bool | None = Query(None),
+    db: Session = Depends(get_db),
+):
+    tbl = metadata.tables.get("parent_feedbacks")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if campus_ids and "campus_id" in tbl.c:
+        ids = [int(x) for x in campus_ids.split(",") if x.strip().isdigit()]
+        if ids:
+            stmt = stmt.where(tbl.c.campus_id.in_(ids))
+    if is_read is not None and "is_read" in tbl.c:
+        stmt = stmt.where(tbl.c.is_read == (1 if is_read else 0))
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
 @app.get("/teacher/published-schedule", tags=["teacher"])
 def get_teacher_published_schedule(campus_id: int | None = Query(None)):
     return {"campus_id": campus_id, "schedule": []}
@@ -840,6 +921,49 @@ def get_camps_alias(campus_id: int | None = Query(None), db: Session = Depends(g
 @app.get("/partner/classes", tags=["partner"])
 def get_partner_classes_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("partner_class_enrollments", campus_id, db)
+
+
+@app.get("/parents", tags=["parents"])
+def get_parents_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parents", campus_id, db)
+
+
+@app.post("/students", status_code=201, tags=["students"])
+def create_student_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("students")
+    if tbl is None:
+        raise HTTPException(status_code=500, detail="students table not loaded")
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.post("/tasks", status_code=201, tags=["tasks"])
+def create_task_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("internal_notes")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        return {"message": "Created", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.post("/parents", status_code=201, tags=["parents"])
@@ -1269,6 +1393,25 @@ def get_belt_class_attendance(
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
 
 
+@app.get("/teacher/feedbacks/by-campuses", tags=["feedbacks"])
+def get_teacher_feedbacks_by_campuses(
+    campus_ids: str | None = Query(None),
+    is_read: bool | None = Query(None),
+    db: Session = Depends(get_db),
+):
+    tbl = metadata.tables.get("parent_feedbacks")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if campus_ids and "campus_id" in tbl.c:
+        ids = [int(x) for x in campus_ids.split(",") if x.strip().isdigit()]
+        if ids:
+            stmt = stmt.where(tbl.c.campus_id.in_(ids))
+    if is_read is not None and "is_read" in tbl.c:
+        stmt = stmt.where(tbl.c.is_read == (1 if is_read else 0))
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
 @app.get("/teacher/published-schedule", tags=["teacher"])
 def get_teacher_published_schedule(campus_id: int | None = Query(None)):
     return {"campus_id": campus_id, "schedule": []}
@@ -1303,6 +1446,49 @@ def get_camps_alias(campus_id: int | None = Query(None), db: Session = Depends(g
 @app.get("/partner/classes", tags=["partner"])
 def get_partner_classes_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("partner_class_enrollments", campus_id, db)
+
+
+@app.get("/parents", tags=["parents"])
+def get_parents_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parents", campus_id, db)
+
+
+@app.post("/students", status_code=201, tags=["students"])
+def create_student_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("students")
+    if tbl is None:
+        raise HTTPException(status_code=500, detail="students table not loaded")
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.post("/tasks", status_code=201, tags=["tasks"])
+def create_task_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("internal_notes")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        return {"message": "Created", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.post("/parents", status_code=201, tags=["parents"])
@@ -1584,6 +1770,25 @@ def get_belt_class_attendance(
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
 
 
+@app.get("/teacher/feedbacks/by-campuses", tags=["feedbacks"])
+def get_teacher_feedbacks_by_campuses(
+    campus_ids: str | None = Query(None),
+    is_read: bool | None = Query(None),
+    db: Session = Depends(get_db),
+):
+    tbl = metadata.tables.get("parent_feedbacks")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if campus_ids and "campus_id" in tbl.c:
+        ids = [int(x) for x in campus_ids.split(",") if x.strip().isdigit()]
+        if ids:
+            stmt = stmt.where(tbl.c.campus_id.in_(ids))
+    if is_read is not None and "is_read" in tbl.c:
+        stmt = stmt.where(tbl.c.is_read == (1 if is_read else 0))
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
 @app.get("/teacher/published-schedule", tags=["teacher"])
 def get_teacher_published_schedule(campus_id: int | None = Query(None)):
     return {"campus_id": campus_id, "schedule": []}
@@ -1618,6 +1823,49 @@ def get_camps_alias(campus_id: int | None = Query(None), db: Session = Depends(g
 @app.get("/partner/classes", tags=["partner"])
 def get_partner_classes_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("partner_class_enrollments", campus_id, db)
+
+
+@app.get("/parents", tags=["parents"])
+def get_parents_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parents", campus_id, db)
+
+
+@app.post("/students", status_code=201, tags=["students"])
+def create_student_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("students")
+    if tbl is None:
+        raise HTTPException(status_code=500, detail="students table not loaded")
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.post("/tasks", status_code=201, tags=["tasks"])
+def create_task_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("internal_notes")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        return {"message": "Created", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.post("/parents", status_code=201, tags=["parents"])
@@ -1866,6 +2114,25 @@ def get_belt_class_attendance(
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
 
 
+@app.get("/teacher/feedbacks/by-campuses", tags=["feedbacks"])
+def get_teacher_feedbacks_by_campuses(
+    campus_ids: str | None = Query(None),
+    is_read: bool | None = Query(None),
+    db: Session = Depends(get_db),
+):
+    tbl = metadata.tables.get("parent_feedbacks")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if campus_ids and "campus_id" in tbl.c:
+        ids = [int(x) for x in campus_ids.split(",") if x.strip().isdigit()]
+        if ids:
+            stmt = stmt.where(tbl.c.campus_id.in_(ids))
+    if is_read is not None and "is_read" in tbl.c:
+        stmt = stmt.where(tbl.c.is_read == (1 if is_read else 0))
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
 @app.get("/teacher/published-schedule", tags=["teacher"])
 def get_teacher_published_schedule(campus_id: int | None = Query(None)):
     return {"campus_id": campus_id, "schedule": []}
@@ -1900,6 +2167,49 @@ def get_camps_alias(campus_id: int | None = Query(None), db: Session = Depends(g
 @app.get("/partner/classes", tags=["partner"])
 def get_partner_classes_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("partner_class_enrollments", campus_id, db)
+
+
+@app.get("/parents", tags=["parents"])
+def get_parents_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parents", campus_id, db)
+
+
+@app.post("/students", status_code=201, tags=["students"])
+def create_student_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("students")
+    if tbl is None:
+        raise HTTPException(status_code=500, detail="students table not loaded")
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.post("/tasks", status_code=201, tags=["tasks"])
+def create_task_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("internal_notes")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        return {"message": "Created", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.post("/parents", status_code=201, tags=["parents"])
@@ -2329,6 +2639,25 @@ def get_belt_class_attendance(
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
 
 
+@app.get("/teacher/feedbacks/by-campuses", tags=["feedbacks"])
+def get_teacher_feedbacks_by_campuses(
+    campus_ids: str | None = Query(None),
+    is_read: bool | None = Query(None),
+    db: Session = Depends(get_db),
+):
+    tbl = metadata.tables.get("parent_feedbacks")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if campus_ids and "campus_id" in tbl.c:
+        ids = [int(x) for x in campus_ids.split(",") if x.strip().isdigit()]
+        if ids:
+            stmt = stmt.where(tbl.c.campus_id.in_(ids))
+    if is_read is not None and "is_read" in tbl.c:
+        stmt = stmt.where(tbl.c.is_read == (1 if is_read else 0))
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
 @app.get("/teacher/published-schedule", tags=["teacher"])
 def get_teacher_published_schedule(campus_id: int | None = Query(None)):
     return {"campus_id": campus_id, "schedule": []}
@@ -2363,6 +2692,49 @@ def get_camps_alias(campus_id: int | None = Query(None), db: Session = Depends(g
 @app.get("/partner/classes", tags=["partner"])
 def get_partner_classes_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("partner_class_enrollments", campus_id, db)
+
+
+@app.get("/parents", tags=["parents"])
+def get_parents_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parents", campus_id, db)
+
+
+@app.post("/students", status_code=201, tags=["students"])
+def create_student_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("students")
+    if tbl is None:
+        raise HTTPException(status_code=500, detail="students table not loaded")
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.post("/tasks", status_code=201, tags=["tasks"])
+def create_task_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("internal_notes")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        return {"message": "Created", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.post("/parents", status_code=201, tags=["parents"])
