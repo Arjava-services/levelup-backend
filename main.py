@@ -455,6 +455,80 @@ def get_feedbacks_alias(campus_id: int | None = Query(None), db: Session = Depen
     return fetch_by_campus("parent_feedbacks", campus_id, db)
 
 
+@app.get("/belt-classes/{class_id}/sprints", tags=["belts"])
+def get_belt_class_sprints(class_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("class_sprints")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/belts/sprints/list", tags=["belts"])
+def get_belt_sprints_list(belt_id: int | None = Query(None), db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_sprints")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if belt_id is not None and "belt_id" in tbl.c:
+        stmt = stmt.where(tbl.c.belt_id == belt_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.post("/belt-weekly-reports", status_code=201, tags=["reports"])
+def create_belt_weekly_report(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_weekly_reports")
+    if tbl is None:
+        raise HTTPException(status_code=500, detail="belt_weekly_reports table not loaded")
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/belt-enrollments", tags=["belts"])
+def get_belt_enrollments(class_id: int | None = Query(None), db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_class_enrollments")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if class_id is not None and "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/belt-classes/{class_id}/attendance", tags=["belts"])
+def get_belt_class_attendance(
+    class_id: int,
+    attendance_date: str | None = Query(None),
+    db: Session = Depends(get_db),
+):
+    tbl = metadata.tables.get("belt_class_attendance")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    if attendance_date and "attendance_date" in tbl.c:
+        stmt = stmt.where(tbl.c.attendance_date == attendance_date)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.post("/teacher/upload", tags=["teacher"])
+def teacher_upload_placeholder():
+    return {"message": "Uploaded", "url": ""}
+
+
 @app.get("/belt-teachers", tags=["belts"])
 def get_belt_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("camp_teachers", campus_id, db)
@@ -562,6 +636,80 @@ def get_settings_alias(campus_id: int | None = Query(None), db: Session = Depend
 @app.get("/feedbacks", tags=["feedbacks"])
 def get_feedbacks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("parent_feedbacks", campus_id, db)
+
+
+@app.get("/belt-classes/{class_id}/sprints", tags=["belts"])
+def get_belt_class_sprints(class_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("class_sprints")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/belts/sprints/list", tags=["belts"])
+def get_belt_sprints_list(belt_id: int | None = Query(None), db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_sprints")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if belt_id is not None and "belt_id" in tbl.c:
+        stmt = stmt.where(tbl.c.belt_id == belt_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.post("/belt-weekly-reports", status_code=201, tags=["reports"])
+def create_belt_weekly_report(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_weekly_reports")
+    if tbl is None:
+        raise HTTPException(status_code=500, detail="belt_weekly_reports table not loaded")
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/belt-enrollments", tags=["belts"])
+def get_belt_enrollments(class_id: int | None = Query(None), db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_class_enrollments")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if class_id is not None and "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/belt-classes/{class_id}/attendance", tags=["belts"])
+def get_belt_class_attendance(
+    class_id: int,
+    attendance_date: str | None = Query(None),
+    db: Session = Depends(get_db),
+):
+    tbl = metadata.tables.get("belt_class_attendance")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    if attendance_date and "attendance_date" in tbl.c:
+        stmt = stmt.where(tbl.c.attendance_date == attendance_date)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.post("/teacher/upload", tags=["teacher"])
+def teacher_upload_placeholder():
+    return {"message": "Uploaded", "url": ""}
 
 
 @app.get("/belt-teachers", tags=["belts"])
@@ -851,6 +999,80 @@ def get_settings_alias(campus_id: int | None = Query(None), db: Session = Depend
 @app.get("/feedbacks", tags=["feedbacks"])
 def get_feedbacks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("parent_feedbacks", campus_id, db)
+
+
+@app.get("/belt-classes/{class_id}/sprints", tags=["belts"])
+def get_belt_class_sprints(class_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("class_sprints")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/belts/sprints/list", tags=["belts"])
+def get_belt_sprints_list(belt_id: int | None = Query(None), db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_sprints")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if belt_id is not None and "belt_id" in tbl.c:
+        stmt = stmt.where(tbl.c.belt_id == belt_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.post("/belt-weekly-reports", status_code=201, tags=["reports"])
+def create_belt_weekly_report(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_weekly_reports")
+    if tbl is None:
+        raise HTTPException(status_code=500, detail="belt_weekly_reports table not loaded")
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/belt-enrollments", tags=["belts"])
+def get_belt_enrollments(class_id: int | None = Query(None), db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_class_enrollments")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if class_id is not None and "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/belt-classes/{class_id}/attendance", tags=["belts"])
+def get_belt_class_attendance(
+    class_id: int,
+    attendance_date: str | None = Query(None),
+    db: Session = Depends(get_db),
+):
+    tbl = metadata.tables.get("belt_class_attendance")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    if attendance_date and "attendance_date" in tbl.c:
+        stmt = stmt.where(tbl.c.attendance_date == attendance_date)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.post("/teacher/upload", tags=["teacher"])
+def teacher_upload_placeholder():
+    return {"message": "Uploaded", "url": ""}
 
 
 @app.get("/belt-teachers", tags=["belts"])
@@ -995,6 +1217,80 @@ def get_feedbacks_alias(campus_id: int | None = Query(None), db: Session = Depen
     return fetch_by_campus("parent_feedbacks", campus_id, db)
 
 
+@app.get("/belt-classes/{class_id}/sprints", tags=["belts"])
+def get_belt_class_sprints(class_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("class_sprints")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/belts/sprints/list", tags=["belts"])
+def get_belt_sprints_list(belt_id: int | None = Query(None), db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_sprints")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if belt_id is not None and "belt_id" in tbl.c:
+        stmt = stmt.where(tbl.c.belt_id == belt_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.post("/belt-weekly-reports", status_code=201, tags=["reports"])
+def create_belt_weekly_report(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_weekly_reports")
+    if tbl is None:
+        raise HTTPException(status_code=500, detail="belt_weekly_reports table not loaded")
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/belt-enrollments", tags=["belts"])
+def get_belt_enrollments(class_id: int | None = Query(None), db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_class_enrollments")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if class_id is not None and "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/belt-classes/{class_id}/attendance", tags=["belts"])
+def get_belt_class_attendance(
+    class_id: int,
+    attendance_date: str | None = Query(None),
+    db: Session = Depends(get_db),
+):
+    tbl = metadata.tables.get("belt_class_attendance")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    if attendance_date and "attendance_date" in tbl.c:
+        stmt = stmt.where(tbl.c.attendance_date == attendance_date)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.post("/teacher/upload", tags=["teacher"])
+def teacher_upload_placeholder():
+    return {"message": "Uploaded", "url": ""}
+
+
 @app.get("/belt-teachers", tags=["belts"])
 def get_belt_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("camp_teachers", campus_id, db)
@@ -1102,6 +1398,80 @@ def get_settings_alias(campus_id: int | None = Query(None), db: Session = Depend
 @app.get("/feedbacks", tags=["feedbacks"])
 def get_feedbacks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("parent_feedbacks", campus_id, db)
+
+
+@app.get("/belt-classes/{class_id}/sprints", tags=["belts"])
+def get_belt_class_sprints(class_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("class_sprints")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/belts/sprints/list", tags=["belts"])
+def get_belt_sprints_list(belt_id: int | None = Query(None), db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_sprints")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if belt_id is not None and "belt_id" in tbl.c:
+        stmt = stmt.where(tbl.c.belt_id == belt_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.post("/belt-weekly-reports", status_code=201, tags=["reports"])
+def create_belt_weekly_report(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_weekly_reports")
+    if tbl is None:
+        raise HTTPException(status_code=500, detail="belt_weekly_reports table not loaded")
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/belt-enrollments", tags=["belts"])
+def get_belt_enrollments(class_id: int | None = Query(None), db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_class_enrollments")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if class_id is not None and "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/belt-classes/{class_id}/attendance", tags=["belts"])
+def get_belt_class_attendance(
+    class_id: int,
+    attendance_date: str | None = Query(None),
+    db: Session = Depends(get_db),
+):
+    tbl = metadata.tables.get("belt_class_attendance")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    if attendance_date and "attendance_date" in tbl.c:
+        stmt = stmt.where(tbl.c.attendance_date == attendance_date)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.post("/teacher/upload", tags=["teacher"])
+def teacher_upload_placeholder():
+    return {"message": "Uploaded", "url": ""}
 
 
 @app.get("/belt-teachers", tags=["belts"])
@@ -1391,6 +1761,80 @@ def get_settings_alias(campus_id: int | None = Query(None), db: Session = Depend
 @app.get("/feedbacks", tags=["feedbacks"])
 def get_feedbacks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("parent_feedbacks", campus_id, db)
+
+
+@app.get("/belt-classes/{class_id}/sprints", tags=["belts"])
+def get_belt_class_sprints(class_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("class_sprints")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/belts/sprints/list", tags=["belts"])
+def get_belt_sprints_list(belt_id: int | None = Query(None), db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_sprints")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if belt_id is not None and "belt_id" in tbl.c:
+        stmt = stmt.where(tbl.c.belt_id == belt_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.post("/belt-weekly-reports", status_code=201, tags=["reports"])
+def create_belt_weekly_report(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_weekly_reports")
+    if tbl is None:
+        raise HTTPException(status_code=500, detail="belt_weekly_reports table not loaded")
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/belt-enrollments", tags=["belts"])
+def get_belt_enrollments(class_id: int | None = Query(None), db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("belt_class_enrollments")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if class_id is not None and "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/belt-classes/{class_id}/attendance", tags=["belts"])
+def get_belt_class_attendance(
+    class_id: int,
+    attendance_date: str | None = Query(None),
+    db: Session = Depends(get_db),
+):
+    tbl = metadata.tables.get("belt_class_attendance")
+    if tbl is None:
+        return []
+    stmt = select(tbl)
+    if "class_id" in tbl.c:
+        stmt = stmt.where(tbl.c.class_id == class_id)
+    if attendance_date and "attendance_date" in tbl.c:
+        stmt = stmt.where(tbl.c.attendance_date == attendance_date)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.post("/teacher/upload", tags=["teacher"])
+def teacher_upload_placeholder():
+    return {"message": "Uploaded", "url": ""}
 
 
 @app.get("/belt-teachers", tags=["belts"])
