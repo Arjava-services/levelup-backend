@@ -625,7 +625,7 @@ def create_belt_class_alias(payload: dict[str, Any], db: Session = Depends(get_d
         raise HTTPException(status_code=500, detail="belt_classes table not loaded")
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
-    if "belt_id" in filtered and filtered["belt_id"] is not None:
+    if "belt_id" in filtered and str(filtered["belt_id"]).isdigit():
         filtered["belt_id"] = int(filtered["belt_id"])
     elif "belt_id" in valid_cols:
         belts_tbl = metadata.tables.get("belts")
@@ -633,7 +633,7 @@ def create_belt_class_alias(payload: dict[str, Any], db: Session = Depends(get_d
             first_belt = db.execute(select(belts_tbl.c.belt_id).limit(1)).fetchone()
             if first_belt:
                 filtered["belt_id"] = first_belt[0]
-    if "campus_id" in filtered and filtered["campus_id"] is not None:
+    if "campus_id" in filtered and str(filtered["campus_id"]).isdigit():
         filtered["campus_id"] = int(filtered["campus_id"])
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
@@ -919,7 +919,7 @@ def create_belt_class_alias(payload: dict[str, Any], db: Session = Depends(get_d
         raise HTTPException(status_code=500, detail="belt_classes table not loaded")
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
-    if "belt_id" in filtered and filtered["belt_id"] is not None:
+    if "belt_id" in filtered and str(filtered["belt_id"]).isdigit():
         filtered["belt_id"] = int(filtered["belt_id"])
     elif "belt_id" in valid_cols:
         belts_tbl = metadata.tables.get("belts")
@@ -927,7 +927,7 @@ def create_belt_class_alias(payload: dict[str, Any], db: Session = Depends(get_d
             first_belt = db.execute(select(belts_tbl.c.belt_id).limit(1)).fetchone()
             if first_belt:
                 filtered["belt_id"] = first_belt[0]
-    if "campus_id" in filtered and filtered["campus_id"] is not None:
+    if "campus_id" in filtered and str(filtered["campus_id"]).isdigit():
         filtered["campus_id"] = int(filtered["campus_id"])
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
