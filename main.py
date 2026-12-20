@@ -529,6 +529,40 @@ def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
 
 
+@app.post("/expenses/upload-receipts", tags=["finance"])
+def upload_expense_receipts():
+    return {"message": "Uploaded", "urls": []}
+
+
+@app.get("/expenses/categories", tags=["finance"])
+def get_expense_categories(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("expense_categories", campus_id, db)
+
+
+@app.get("/expenses", tags=["finance"])
+def get_expenses(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("expenses", campus_id, db)
+
+
+@app.post("/expenses", status_code=201, tags=["finance"])
+def create_expense(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("expenses")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
 @app.get("/belt-teachers", tags=["belts"])
 def get_belt_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("camp_teachers", campus_id, db)
@@ -710,6 +744,40 @@ def get_belt_class_attendance(
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.post("/expenses/upload-receipts", tags=["finance"])
+def upload_expense_receipts():
+    return {"message": "Uploaded", "urls": []}
+
+
+@app.get("/expenses/categories", tags=["finance"])
+def get_expense_categories(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("expense_categories", campus_id, db)
+
+
+@app.get("/expenses", tags=["finance"])
+def get_expenses(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("expenses", campus_id, db)
+
+
+@app.post("/expenses", status_code=201, tags=["finance"])
+def create_expense(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("expenses")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.get("/belt-teachers", tags=["belts"])
@@ -1073,6 +1141,40 @@ def get_belt_class_attendance(
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.post("/expenses/upload-receipts", tags=["finance"])
+def upload_expense_receipts():
+    return {"message": "Uploaded", "urls": []}
+
+
+@app.get("/expenses/categories", tags=["finance"])
+def get_expense_categories(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("expense_categories", campus_id, db)
+
+
+@app.get("/expenses", tags=["finance"])
+def get_expenses(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("expenses", campus_id, db)
+
+
+@app.post("/expenses", status_code=201, tags=["finance"])
+def create_expense(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("expenses")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.get("/belt-teachers", tags=["belts"])
@@ -1291,6 +1393,40 @@ def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
 
 
+@app.post("/expenses/upload-receipts", tags=["finance"])
+def upload_expense_receipts():
+    return {"message": "Uploaded", "urls": []}
+
+
+@app.get("/expenses/categories", tags=["finance"])
+def get_expense_categories(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("expense_categories", campus_id, db)
+
+
+@app.get("/expenses", tags=["finance"])
+def get_expenses(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("expenses", campus_id, db)
+
+
+@app.post("/expenses", status_code=201, tags=["finance"])
+def create_expense(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("expenses")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
 @app.get("/belt-teachers", tags=["belts"])
 def get_belt_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("camp_teachers", campus_id, db)
@@ -1472,6 +1608,40 @@ def get_belt_class_attendance(
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.post("/expenses/upload-receipts", tags=["finance"])
+def upload_expense_receipts():
+    return {"message": "Uploaded", "urls": []}
+
+
+@app.get("/expenses/categories", tags=["finance"])
+def get_expense_categories(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("expense_categories", campus_id, db)
+
+
+@app.get("/expenses", tags=["finance"])
+def get_expenses(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("expenses", campus_id, db)
+
+
+@app.post("/expenses", status_code=201, tags=["finance"])
+def create_expense(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("expenses")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.get("/belt-teachers", tags=["belts"])
@@ -1835,6 +2005,40 @@ def get_belt_class_attendance(
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.post("/expenses/upload-receipts", tags=["finance"])
+def upload_expense_receipts():
+    return {"message": "Uploaded", "urls": []}
+
+
+@app.get("/expenses/categories", tags=["finance"])
+def get_expense_categories(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("expense_categories", campus_id, db)
+
+
+@app.get("/expenses", tags=["finance"])
+def get_expenses(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("expenses", campus_id, db)
+
+
+@app.post("/expenses", status_code=201, tags=["finance"])
+def create_expense(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("expenses")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided")
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.get("/belt-teachers", tags=["belts"])
