@@ -524,6 +524,22 @@ def get_belt_class_attendance(
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
 
 
+@app.get("/teacher/published-schedule", tags=["teacher"])
+def get_teacher_published_schedule(campus_id: int | None = Query(None)):
+    return {"campus_id": campus_id, "schedule": []}
+
+
+@app.get("/teacher/draft-schedule", tags=["teacher"])
+def get_teacher_draft_schedule(campus_id: int | None = Query(None)):
+    return {"campus_id": campus_id, "schedule": []}
+
+
+@app.get("/teacher/schedule-settings", tags=["teacher"])
+def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    rows = fetch_by_campus("campus_calendar_settings", campus_id, db)
+    return rows[0] if rows else {}
+
+
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
@@ -754,6 +770,22 @@ def get_belt_class_attendance(
     if attendance_date and "attendance_date" in tbl.c:
         stmt = stmt.where(tbl.c.attendance_date == attendance_date)
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/teacher/published-schedule", tags=["teacher"])
+def get_teacher_published_schedule(campus_id: int | None = Query(None)):
+    return {"campus_id": campus_id, "schedule": []}
+
+
+@app.get("/teacher/draft-schedule", tags=["teacher"])
+def get_teacher_draft_schedule(campus_id: int | None = Query(None)):
+    return {"campus_id": campus_id, "schedule": []}
+
+
+@app.get("/teacher/schedule-settings", tags=["teacher"])
+def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    rows = fetch_by_campus("campus_calendar_settings", campus_id, db)
+    return rows[0] if rows else {}
 
 
 @app.post("/teacher/upload", tags=["teacher"])
@@ -1166,6 +1198,22 @@ def get_belt_class_attendance(
     if attendance_date and "attendance_date" in tbl.c:
         stmt = stmt.where(tbl.c.attendance_date == attendance_date)
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/teacher/published-schedule", tags=["teacher"])
+def get_teacher_published_schedule(campus_id: int | None = Query(None)):
+    return {"campus_id": campus_id, "schedule": []}
+
+
+@app.get("/teacher/draft-schedule", tags=["teacher"])
+def get_teacher_draft_schedule(campus_id: int | None = Query(None)):
+    return {"campus_id": campus_id, "schedule": []}
+
+
+@app.get("/teacher/schedule-settings", tags=["teacher"])
+def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    rows = fetch_by_campus("campus_calendar_settings", campus_id, db)
+    return rows[0] if rows else {}
 
 
 @app.post("/teacher/upload", tags=["teacher"])
@@ -1433,6 +1481,22 @@ def get_belt_class_attendance(
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
 
 
+@app.get("/teacher/published-schedule", tags=["teacher"])
+def get_teacher_published_schedule(campus_id: int | None = Query(None)):
+    return {"campus_id": campus_id, "schedule": []}
+
+
+@app.get("/teacher/draft-schedule", tags=["teacher"])
+def get_teacher_draft_schedule(campus_id: int | None = Query(None)):
+    return {"campus_id": campus_id, "schedule": []}
+
+
+@app.get("/teacher/schedule-settings", tags=["teacher"])
+def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    rows = fetch_by_campus("campus_calendar_settings", campus_id, db)
+    return rows[0] if rows else {}
+
+
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
@@ -1663,6 +1727,22 @@ def get_belt_class_attendance(
     if attendance_date and "attendance_date" in tbl.c:
         stmt = stmt.where(tbl.c.attendance_date == attendance_date)
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/teacher/published-schedule", tags=["teacher"])
+def get_teacher_published_schedule(campus_id: int | None = Query(None)):
+    return {"campus_id": campus_id, "schedule": []}
+
+
+@app.get("/teacher/draft-schedule", tags=["teacher"])
+def get_teacher_draft_schedule(campus_id: int | None = Query(None)):
+    return {"campus_id": campus_id, "schedule": []}
+
+
+@app.get("/teacher/schedule-settings", tags=["teacher"])
+def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    rows = fetch_by_campus("campus_calendar_settings", campus_id, db)
+    return rows[0] if rows else {}
 
 
 @app.post("/teacher/upload", tags=["teacher"])
@@ -2075,6 +2155,22 @@ def get_belt_class_attendance(
     if attendance_date and "attendance_date" in tbl.c:
         stmt = stmt.where(tbl.c.attendance_date == attendance_date)
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/teacher/published-schedule", tags=["teacher"])
+def get_teacher_published_schedule(campus_id: int | None = Query(None)):
+    return {"campus_id": campus_id, "schedule": []}
+
+
+@app.get("/teacher/draft-schedule", tags=["teacher"])
+def get_teacher_draft_schedule(campus_id: int | None = Query(None)):
+    return {"campus_id": campus_id, "schedule": []}
+
+
+@app.get("/teacher/schedule-settings", tags=["teacher"])
+def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    rows = fetch_by_campus("campus_calendar_settings", campus_id, db)
+    return rows[0] if rows else {}
 
 
 @app.post("/teacher/upload", tags=["teacher"])
