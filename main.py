@@ -24,6 +24,7 @@ from database import engine, get_db, metadata
 TABLES = [
     "admin_campuses",
     "admin_users",
+    "app_versions",
     "attendance",
     "belt_class_attendance",
     "belt_class_enrollments",
@@ -45,10 +46,14 @@ TABLES = [
     "daily_report_drafts",
     "daily_reports",
     "device_geofence_logs",
+    "expense_categories",
+    "expenses",
     "family_availabilities",
     "internal_notes",
     "invalid_access_logs",
     "makeup_sessions",
+    "marketing_campaigns",
+    "marketing_templates",
     "parent_belt_credentials",
     "parent_camp_credentials",
     "parent_feedbacks",
@@ -67,6 +72,7 @@ TABLES = [
     "student_enrollments",
     "students",
     "taptime_payroll_settings",
+    "tasks",
     "weekly_reports",
     "weekly_student_comments",
 ]
@@ -564,6 +570,24 @@ def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
 
 
+@app.get("/camps/parent-engagement-summary", tags=["engagement"])
+def get_camps_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    logs = fetch_by_campus("parent_report_access_logs", campus_id, db)
+    return {"campus_id": campus_id, "count": len(logs), "data": logs}
+
+
+@app.get("/partner/parent-engagement-summary", tags=["engagement"])
+def get_partner_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    logs = fetch_by_campus("partner_parent_report_access_logs", campus_id, db)
+    return {"campus_id": campus_id, "count": len(logs), "data": logs}
+
+
+@app.get("/belt-weekly-reports/parent-engagement-summary", tags=["engagement"])
+def get_belt_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    logs = fetch_by_campus("belt_parent_report_access_logs", campus_id, db)
+    return {"campus_id": campus_id, "count": len(logs), "data": logs}
+
+
 @app.get("/camp-teachers", tags=["camps"])
 def get_camp_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("camp_teachers", campus_id, db)
@@ -906,6 +930,24 @@ def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Sessi
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.get("/camps/parent-engagement-summary", tags=["engagement"])
+def get_camps_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    logs = fetch_by_campus("parent_report_access_logs", campus_id, db)
+    return {"campus_id": campus_id, "count": len(logs), "data": logs}
+
+
+@app.get("/partner/parent-engagement-summary", tags=["engagement"])
+def get_partner_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    logs = fetch_by_campus("partner_parent_report_access_logs", campus_id, db)
+    return {"campus_id": campus_id, "count": len(logs), "data": logs}
+
+
+@app.get("/belt-weekly-reports/parent-engagement-summary", tags=["engagement"])
+def get_belt_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    logs = fetch_by_campus("belt_parent_report_access_logs", campus_id, db)
+    return {"campus_id": campus_id, "count": len(logs), "data": logs}
 
 
 @app.get("/camp-teachers", tags=["camps"])
@@ -1431,6 +1473,24 @@ def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Sessi
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.get("/camps/parent-engagement-summary", tags=["engagement"])
+def get_camps_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    logs = fetch_by_campus("parent_report_access_logs", campus_id, db)
+    return {"campus_id": campus_id, "count": len(logs), "data": logs}
+
+
+@app.get("/partner/parent-engagement-summary", tags=["engagement"])
+def get_partner_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    logs = fetch_by_campus("partner_parent_report_access_logs", campus_id, db)
+    return {"campus_id": campus_id, "count": len(logs), "data": logs}
+
+
+@app.get("/belt-weekly-reports/parent-engagement-summary", tags=["engagement"])
+def get_belt_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    logs = fetch_by_campus("belt_parent_report_access_logs", campus_id, db)
+    return {"campus_id": campus_id, "count": len(logs), "data": logs}
 
 
 @app.get("/camp-teachers", tags=["camps"])
@@ -1810,6 +1870,24 @@ def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
 
 
+@app.get("/camps/parent-engagement-summary", tags=["engagement"])
+def get_camps_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    logs = fetch_by_campus("parent_report_access_logs", campus_id, db)
+    return {"campus_id": campus_id, "count": len(logs), "data": logs}
+
+
+@app.get("/partner/parent-engagement-summary", tags=["engagement"])
+def get_partner_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    logs = fetch_by_campus("partner_parent_report_access_logs", campus_id, db)
+    return {"campus_id": campus_id, "count": len(logs), "data": logs}
+
+
+@app.get("/belt-weekly-reports/parent-engagement-summary", tags=["engagement"])
+def get_belt_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    logs = fetch_by_campus("belt_parent_report_access_logs", campus_id, db)
+    return {"campus_id": campus_id, "count": len(logs), "data": logs}
+
+
 @app.get("/camp-teachers", tags=["camps"])
 def get_camp_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("camp_teachers", campus_id, db)
@@ -2152,6 +2230,24 @@ def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Sessi
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.get("/camps/parent-engagement-summary", tags=["engagement"])
+def get_camps_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    logs = fetch_by_campus("parent_report_access_logs", campus_id, db)
+    return {"campus_id": campus_id, "count": len(logs), "data": logs}
+
+
+@app.get("/partner/parent-engagement-summary", tags=["engagement"])
+def get_partner_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    logs = fetch_by_campus("partner_parent_report_access_logs", campus_id, db)
+    return {"campus_id": campus_id, "count": len(logs), "data": logs}
+
+
+@app.get("/belt-weekly-reports/parent-engagement-summary", tags=["engagement"])
+def get_belt_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    logs = fetch_by_campus("belt_parent_report_access_logs", campus_id, db)
+    return {"campus_id": campus_id, "count": len(logs), "data": logs}
 
 
 @app.get("/camp-teachers", tags=["camps"])
@@ -2677,6 +2773,24 @@ def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Sessi
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.get("/camps/parent-engagement-summary", tags=["engagement"])
+def get_camps_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    logs = fetch_by_campus("parent_report_access_logs", campus_id, db)
+    return {"campus_id": campus_id, "count": len(logs), "data": logs}
+
+
+@app.get("/partner/parent-engagement-summary", tags=["engagement"])
+def get_partner_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    logs = fetch_by_campus("partner_parent_report_access_logs", campus_id, db)
+    return {"campus_id": campus_id, "count": len(logs), "data": logs}
+
+
+@app.get("/belt-weekly-reports/parent-engagement-summary", tags=["engagement"])
+def get_belt_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    logs = fetch_by_campus("belt_parent_report_access_logs", campus_id, db)
+    return {"campus_id": campus_id, "count": len(logs), "data": logs}
 
 
 @app.get("/camp-teachers", tags=["camps"])
