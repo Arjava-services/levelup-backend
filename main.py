@@ -545,6 +545,11 @@ def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
 
 
+@app.get("/camp-teachers", tags=["camps"])
+def get_camp_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("camp_teachers", campus_id, db)
+
+
 @app.get("/camps", tags=["camps"])
 def get_camps_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("camps", campus_id, db)
@@ -820,6 +825,11 @@ def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Sessi
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.get("/camp-teachers", tags=["camps"])
+def get_camp_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("camp_teachers", campus_id, db)
 
 
 @app.get("/camps", tags=["camps"])
@@ -1278,6 +1288,11 @@ def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Sessi
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.get("/camp-teachers", tags=["camps"])
+def get_camp_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("camp_teachers", campus_id, db)
 
 
 @app.get("/camps", tags=["camps"])
@@ -1590,6 +1605,11 @@ def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
 
 
+@app.get("/camp-teachers", tags=["camps"])
+def get_camp_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("camp_teachers", campus_id, db)
+
+
 @app.get("/camps", tags=["camps"])
 def get_camps_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     return fetch_by_campus("camps", campus_id, db)
@@ -1865,6 +1885,11 @@ def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Sessi
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.get("/camp-teachers", tags=["camps"])
+def get_camp_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("camp_teachers", campus_id, db)
 
 
 @app.get("/camps", tags=["camps"])
@@ -2323,6 +2348,11 @@ def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Sessi
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.get("/camp-teachers", tags=["camps"])
+def get_camp_teachers_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("camp_teachers", campus_id, db)
 
 
 @app.get("/camps", tags=["camps"])
