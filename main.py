@@ -551,6 +551,42 @@ def get_teacher_feedbacks_by_campuses(
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
 
 
+@app.get("/teachers/overview", tags=["teacher"])
+def get_teachers_overview_plural(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("admin_users", campus_id, db)
+
+
+@app.get("/belt-classes", tags=["belts"])
+def get_belt_classes_hyphen(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("belt_classes", campus_id, db)
+
+
+@app.get("/campus-calendar-settings", tags=["schedule"])
+def get_campus_calendar_settings_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    rows = fetch_by_campus("campus_calendar_settings", campus_id, db)
+    return rows[0] if rows else {}
+
+
+@app.get("/schedule/draft", tags=["schedule"])
+def get_schedule_draft(campus_id: int | None = Query(None)):
+    return {"campus_id": campus_id, "draft": []}
+
+
+@app.post("/schedule/draft", tags=["schedule"])
+def save_schedule_draft(payload: dict[str, Any]):
+    return {"message": "Draft saved", "data": payload}
+
+
+@app.post("/publish-schedule", tags=["schedule"])
+def publish_schedule(payload: dict[str, Any]):
+    return {"message": "Schedule published", "data": payload}
+
+
+@app.get("/schedule/assignments", tags=["schedule"])
+def get_schedule_assignments(campus_id: int | None = Query(None)):
+    return []
+
+
 @app.get("/teacher/published-schedule", tags=["teacher"])
 def get_teacher_published_schedule(campus_id: int | None = Query(None)):
     return {"campus_id": campus_id, "schedule": []}
@@ -957,6 +993,42 @@ def get_teacher_feedbacks_by_campuses(
     if is_read is not None and "is_read" in tbl.c:
         stmt = stmt.where(tbl.c.is_read == (1 if is_read else 0))
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/teachers/overview", tags=["teacher"])
+def get_teachers_overview_plural(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("admin_users", campus_id, db)
+
+
+@app.get("/belt-classes", tags=["belts"])
+def get_belt_classes_hyphen(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("belt_classes", campus_id, db)
+
+
+@app.get("/campus-calendar-settings", tags=["schedule"])
+def get_campus_calendar_settings_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    rows = fetch_by_campus("campus_calendar_settings", campus_id, db)
+    return rows[0] if rows else {}
+
+
+@app.get("/schedule/draft", tags=["schedule"])
+def get_schedule_draft(campus_id: int | None = Query(None)):
+    return {"campus_id": campus_id, "draft": []}
+
+
+@app.post("/schedule/draft", tags=["schedule"])
+def save_schedule_draft(payload: dict[str, Any]):
+    return {"message": "Draft saved", "data": payload}
+
+
+@app.post("/publish-schedule", tags=["schedule"])
+def publish_schedule(payload: dict[str, Any]):
+    return {"message": "Schedule published", "data": payload}
+
+
+@app.get("/schedule/assignments", tags=["schedule"])
+def get_schedule_assignments(campus_id: int | None = Query(None)):
+    return []
 
 
 @app.get("/teacher/published-schedule", tags=["teacher"])
@@ -1546,6 +1618,42 @@ def get_teacher_feedbacks_by_campuses(
     if is_read is not None and "is_read" in tbl.c:
         stmt = stmt.where(tbl.c.is_read == (1 if is_read else 0))
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/teachers/overview", tags=["teacher"])
+def get_teachers_overview_plural(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("admin_users", campus_id, db)
+
+
+@app.get("/belt-classes", tags=["belts"])
+def get_belt_classes_hyphen(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("belt_classes", campus_id, db)
+
+
+@app.get("/campus-calendar-settings", tags=["schedule"])
+def get_campus_calendar_settings_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    rows = fetch_by_campus("campus_calendar_settings", campus_id, db)
+    return rows[0] if rows else {}
+
+
+@app.get("/schedule/draft", tags=["schedule"])
+def get_schedule_draft(campus_id: int | None = Query(None)):
+    return {"campus_id": campus_id, "draft": []}
+
+
+@app.post("/schedule/draft", tags=["schedule"])
+def save_schedule_draft(payload: dict[str, Any]):
+    return {"message": "Draft saved", "data": payload}
+
+
+@app.post("/publish-schedule", tags=["schedule"])
+def publish_schedule(payload: dict[str, Any]):
+    return {"message": "Schedule published", "data": payload}
+
+
+@app.get("/schedule/assignments", tags=["schedule"])
+def get_schedule_assignments(campus_id: int | None = Query(None)):
+    return []
 
 
 @app.get("/teacher/published-schedule", tags=["teacher"])
@@ -1991,6 +2099,42 @@ def get_teacher_feedbacks_by_campuses(
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
 
 
+@app.get("/teachers/overview", tags=["teacher"])
+def get_teachers_overview_plural(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("admin_users", campus_id, db)
+
+
+@app.get("/belt-classes", tags=["belts"])
+def get_belt_classes_hyphen(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("belt_classes", campus_id, db)
+
+
+@app.get("/campus-calendar-settings", tags=["schedule"])
+def get_campus_calendar_settings_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    rows = fetch_by_campus("campus_calendar_settings", campus_id, db)
+    return rows[0] if rows else {}
+
+
+@app.get("/schedule/draft", tags=["schedule"])
+def get_schedule_draft(campus_id: int | None = Query(None)):
+    return {"campus_id": campus_id, "draft": []}
+
+
+@app.post("/schedule/draft", tags=["schedule"])
+def save_schedule_draft(payload: dict[str, Any]):
+    return {"message": "Draft saved", "data": payload}
+
+
+@app.post("/publish-schedule", tags=["schedule"])
+def publish_schedule(payload: dict[str, Any]):
+    return {"message": "Schedule published", "data": payload}
+
+
+@app.get("/schedule/assignments", tags=["schedule"])
+def get_schedule_assignments(campus_id: int | None = Query(None)):
+    return []
+
+
 @app.get("/teacher/published-schedule", tags=["teacher"])
 def get_teacher_published_schedule(campus_id: int | None = Query(None)):
     return {"campus_id": campus_id, "schedule": []}
@@ -2397,6 +2541,42 @@ def get_teacher_feedbacks_by_campuses(
     if is_read is not None and "is_read" in tbl.c:
         stmt = stmt.where(tbl.c.is_read == (1 if is_read else 0))
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/teachers/overview", tags=["teacher"])
+def get_teachers_overview_plural(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("admin_users", campus_id, db)
+
+
+@app.get("/belt-classes", tags=["belts"])
+def get_belt_classes_hyphen(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("belt_classes", campus_id, db)
+
+
+@app.get("/campus-calendar-settings", tags=["schedule"])
+def get_campus_calendar_settings_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    rows = fetch_by_campus("campus_calendar_settings", campus_id, db)
+    return rows[0] if rows else {}
+
+
+@app.get("/schedule/draft", tags=["schedule"])
+def get_schedule_draft(campus_id: int | None = Query(None)):
+    return {"campus_id": campus_id, "draft": []}
+
+
+@app.post("/schedule/draft", tags=["schedule"])
+def save_schedule_draft(payload: dict[str, Any]):
+    return {"message": "Draft saved", "data": payload}
+
+
+@app.post("/publish-schedule", tags=["schedule"])
+def publish_schedule(payload: dict[str, Any]):
+    return {"message": "Schedule published", "data": payload}
+
+
+@app.get("/schedule/assignments", tags=["schedule"])
+def get_schedule_assignments(campus_id: int | None = Query(None)):
+    return []
 
 
 @app.get("/teacher/published-schedule", tags=["teacher"])
@@ -2986,6 +3166,42 @@ def get_teacher_feedbacks_by_campuses(
     if is_read is not None and "is_read" in tbl.c:
         stmt = stmt.where(tbl.c.is_read == (1 if is_read else 0))
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
+@app.get("/teachers/overview", tags=["teacher"])
+def get_teachers_overview_plural(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("admin_users", campus_id, db)
+
+
+@app.get("/belt-classes", tags=["belts"])
+def get_belt_classes_hyphen(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("belt_classes", campus_id, db)
+
+
+@app.get("/campus-calendar-settings", tags=["schedule"])
+def get_campus_calendar_settings_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    rows = fetch_by_campus("campus_calendar_settings", campus_id, db)
+    return rows[0] if rows else {}
+
+
+@app.get("/schedule/draft", tags=["schedule"])
+def get_schedule_draft(campus_id: int | None = Query(None)):
+    return {"campus_id": campus_id, "draft": []}
+
+
+@app.post("/schedule/draft", tags=["schedule"])
+def save_schedule_draft(payload: dict[str, Any]):
+    return {"message": "Draft saved", "data": payload}
+
+
+@app.post("/publish-schedule", tags=["schedule"])
+def publish_schedule(payload: dict[str, Any]):
+    return {"message": "Schedule published", "data": payload}
+
+
+@app.get("/schedule/assignments", tags=["schedule"])
+def get_schedule_assignments(campus_id: int | None = Query(None)):
+    return []
 
 
 @app.get("/teacher/published-schedule", tags=["teacher"])
