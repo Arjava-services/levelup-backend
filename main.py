@@ -443,7 +443,7 @@ def get_belt_weekly_reports(campus_id: int | None = Query(None), db: Session = D
 
 @app.get("/tasks", tags=["tasks"])
 def get_tasks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
-    return fetch_by_campus("internal_notes", campus_id, db)
+    return fetch_by_campus("tasks", campus_id, db)
 
 
 @app.get("/schedule", tags=["schedule"])
@@ -565,6 +565,25 @@ def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Sessi
     return rows[0] if rows else {}
 
 
+@app.post("/teacher/schedule-settings", status_code=201, tags=["teacher"])
+def save_teacher_schedule_settings(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("campus_calendar_settings")
+    if tbl is None:
+        return {"message": "Saved", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        return {"message": "Saved", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Saved", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
@@ -642,7 +661,7 @@ def create_student_alias(payload: dict[str, Any], db: Session = Depends(get_db))
 
 @app.post("/tasks", status_code=201, tags=["tasks"])
 def create_task_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
-    tbl = metadata.tables.get("internal_notes")
+    tbl = metadata.tables.get("tasks")
     if tbl is None:
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
@@ -822,7 +841,7 @@ def get_belt_weekly_reports(campus_id: int | None = Query(None), db: Session = D
 
 @app.get("/tasks", tags=["tasks"])
 def get_tasks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
-    return fetch_by_campus("internal_notes", campus_id, db)
+    return fetch_by_campus("tasks", campus_id, db)
 
 
 @app.get("/schedule", tags=["schedule"])
@@ -944,6 +963,25 @@ def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Sessi
     return rows[0] if rows else {}
 
 
+@app.post("/teacher/schedule-settings", status_code=201, tags=["teacher"])
+def save_teacher_schedule_settings(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("campus_calendar_settings")
+    if tbl is None:
+        return {"message": "Saved", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        return {"message": "Saved", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Saved", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
@@ -1021,7 +1059,7 @@ def create_student_alias(payload: dict[str, Any], db: Session = Depends(get_db))
 
 @app.post("/tasks", status_code=201, tags=["tasks"])
 def create_task_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
-    tbl = metadata.tables.get("internal_notes")
+    tbl = metadata.tables.get("tasks")
     if tbl is None:
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
@@ -1382,7 +1420,7 @@ def get_belt_weekly_reports(campus_id: int | None = Query(None), db: Session = D
 
 @app.get("/tasks", tags=["tasks"])
 def get_tasks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
-    return fetch_by_campus("internal_notes", campus_id, db)
+    return fetch_by_campus("tasks", campus_id, db)
 
 
 @app.get("/schedule", tags=["schedule"])
@@ -1504,6 +1542,25 @@ def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Sessi
     return rows[0] if rows else {}
 
 
+@app.post("/teacher/schedule-settings", status_code=201, tags=["teacher"])
+def save_teacher_schedule_settings(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("campus_calendar_settings")
+    if tbl is None:
+        return {"message": "Saved", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        return {"message": "Saved", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Saved", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
@@ -1581,7 +1638,7 @@ def create_student_alias(payload: dict[str, Any], db: Session = Depends(get_db))
 
 @app.post("/tasks", status_code=201, tags=["tasks"])
 def create_task_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
-    tbl = metadata.tables.get("internal_notes")
+    tbl = metadata.tables.get("tasks")
     if tbl is None:
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
@@ -1796,7 +1853,7 @@ def get_belt_weekly_reports(campus_id: int | None = Query(None), db: Session = D
 
 @app.get("/tasks", tags=["tasks"])
 def get_tasks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
-    return fetch_by_campus("internal_notes", campus_id, db)
+    return fetch_by_campus("tasks", campus_id, db)
 
 
 @app.get("/schedule", tags=["schedule"])
@@ -1918,6 +1975,25 @@ def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Sessi
     return rows[0] if rows else {}
 
 
+@app.post("/teacher/schedule-settings", status_code=201, tags=["teacher"])
+def save_teacher_schedule_settings(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("campus_calendar_settings")
+    if tbl is None:
+        return {"message": "Saved", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        return {"message": "Saved", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Saved", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
@@ -1995,7 +2071,7 @@ def create_student_alias(payload: dict[str, Any], db: Session = Depends(get_db))
 
 @app.post("/tasks", status_code=201, tags=["tasks"])
 def create_task_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
-    tbl = metadata.tables.get("internal_notes")
+    tbl = metadata.tables.get("tasks")
     if tbl is None:
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
@@ -2175,7 +2251,7 @@ def get_belt_weekly_reports(campus_id: int | None = Query(None), db: Session = D
 
 @app.get("/tasks", tags=["tasks"])
 def get_tasks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
-    return fetch_by_campus("internal_notes", campus_id, db)
+    return fetch_by_campus("tasks", campus_id, db)
 
 
 @app.get("/schedule", tags=["schedule"])
@@ -2297,6 +2373,25 @@ def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Sessi
     return rows[0] if rows else {}
 
 
+@app.post("/teacher/schedule-settings", status_code=201, tags=["teacher"])
+def save_teacher_schedule_settings(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("campus_calendar_settings")
+    if tbl is None:
+        return {"message": "Saved", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        return {"message": "Saved", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Saved", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
@@ -2374,7 +2469,7 @@ def create_student_alias(payload: dict[str, Any], db: Session = Depends(get_db))
 
 @app.post("/tasks", status_code=201, tags=["tasks"])
 def create_task_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
-    tbl = metadata.tables.get("internal_notes")
+    tbl = metadata.tables.get("tasks")
     if tbl is None:
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
@@ -2735,7 +2830,7 @@ def get_belt_weekly_reports(campus_id: int | None = Query(None), db: Session = D
 
 @app.get("/tasks", tags=["tasks"])
 def get_tasks_alias(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
-    return fetch_by_campus("internal_notes", campus_id, db)
+    return fetch_by_campus("tasks", campus_id, db)
 
 
 @app.get("/schedule", tags=["schedule"])
@@ -2857,6 +2952,25 @@ def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Sessi
     return rows[0] if rows else {}
 
 
+@app.post("/teacher/schedule-settings", status_code=201, tags=["teacher"])
+def save_teacher_schedule_settings(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("campus_calendar_settings")
+    if tbl is None:
+        return {"message": "Saved", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        return {"message": "Saved", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Saved", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
@@ -2934,7 +3048,7 @@ def create_student_alias(payload: dict[str, Any], db: Session = Depends(get_db))
 
 @app.post("/tasks", status_code=201, tags=["tasks"])
 def create_task_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
-    tbl = metadata.tables.get("internal_notes")
+    tbl = metadata.tables.get("tasks")
     if tbl is None:
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
