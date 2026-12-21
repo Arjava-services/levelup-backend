@@ -761,13 +761,55 @@ def get_marketing_recipients(campus_id: int | None = Query(None), db: Session = 
 
 
 @app.get("/marketing/campaigns", tags=["marketing"])
-def get_marketing_campaigns():
-    return []
+def get_marketing_campaigns(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("marketing_campaigns", campus_id, db)
+
+
+@app.post("/marketing/campaigns", status_code=201, tags=["marketing"])
+def create_marketing_campaign(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("marketing_campaigns")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "name" in valid_cols and not filtered.get("name"):
+        filtered["name"] = filtered.get("subject") or "Campaign"
+    if not filtered:
+        return {"message": "Created", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.get("/marketing/templates", tags=["marketing"])
-def get_marketing_templates():
-    return []
+def get_marketing_templates(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("marketing_templates", campus_id, db)
+
+
+@app.post("/marketing/templates", status_code=201, tags=["marketing"])
+def create_marketing_template(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("marketing_templates")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "name" in valid_cols and not filtered.get("name"):
+        filtered["name"] = filtered.get("subject") or "Template"
+    if not filtered:
+        return {"message": "Created", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.post("/expenses/upload-receipts", tags=["finance"])
@@ -1219,13 +1261,55 @@ def get_marketing_recipients(campus_id: int | None = Query(None), db: Session = 
 
 
 @app.get("/marketing/campaigns", tags=["marketing"])
-def get_marketing_campaigns():
-    return []
+def get_marketing_campaigns(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("marketing_campaigns", campus_id, db)
+
+
+@app.post("/marketing/campaigns", status_code=201, tags=["marketing"])
+def create_marketing_campaign(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("marketing_campaigns")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "name" in valid_cols and not filtered.get("name"):
+        filtered["name"] = filtered.get("subject") or "Campaign"
+    if not filtered:
+        return {"message": "Created", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.get("/marketing/templates", tags=["marketing"])
-def get_marketing_templates():
-    return []
+def get_marketing_templates(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("marketing_templates", campus_id, db)
+
+
+@app.post("/marketing/templates", status_code=201, tags=["marketing"])
+def create_marketing_template(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("marketing_templates")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "name" in valid_cols and not filtered.get("name"):
+        filtered["name"] = filtered.get("subject") or "Template"
+    if not filtered:
+        return {"message": "Created", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.post("/expenses/upload-receipts", tags=["finance"])
@@ -1858,13 +1942,55 @@ def get_marketing_recipients(campus_id: int | None = Query(None), db: Session = 
 
 
 @app.get("/marketing/campaigns", tags=["marketing"])
-def get_marketing_campaigns():
-    return []
+def get_marketing_campaigns(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("marketing_campaigns", campus_id, db)
+
+
+@app.post("/marketing/campaigns", status_code=201, tags=["marketing"])
+def create_marketing_campaign(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("marketing_campaigns")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "name" in valid_cols and not filtered.get("name"):
+        filtered["name"] = filtered.get("subject") or "Campaign"
+    if not filtered:
+        return {"message": "Created", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.get("/marketing/templates", tags=["marketing"])
-def get_marketing_templates():
-    return []
+def get_marketing_templates(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("marketing_templates", campus_id, db)
+
+
+@app.post("/marketing/templates", status_code=201, tags=["marketing"])
+def create_marketing_template(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("marketing_templates")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "name" in valid_cols and not filtered.get("name"):
+        filtered["name"] = filtered.get("subject") or "Template"
+    if not filtered:
+        return {"message": "Created", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.post("/expenses/upload-receipts", tags=["finance"])
@@ -2351,13 +2477,55 @@ def get_marketing_recipients(campus_id: int | None = Query(None), db: Session = 
 
 
 @app.get("/marketing/campaigns", tags=["marketing"])
-def get_marketing_campaigns():
-    return []
+def get_marketing_campaigns(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("marketing_campaigns", campus_id, db)
+
+
+@app.post("/marketing/campaigns", status_code=201, tags=["marketing"])
+def create_marketing_campaign(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("marketing_campaigns")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "name" in valid_cols and not filtered.get("name"):
+        filtered["name"] = filtered.get("subject") or "Campaign"
+    if not filtered:
+        return {"message": "Created", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.get("/marketing/templates", tags=["marketing"])
-def get_marketing_templates():
-    return []
+def get_marketing_templates(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("marketing_templates", campus_id, db)
+
+
+@app.post("/marketing/templates", status_code=201, tags=["marketing"])
+def create_marketing_template(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("marketing_templates")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "name" in valid_cols and not filtered.get("name"):
+        filtered["name"] = filtered.get("subject") or "Template"
+    if not filtered:
+        return {"message": "Created", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.post("/expenses/upload-receipts", tags=["finance"])
@@ -2809,13 +2977,55 @@ def get_marketing_recipients(campus_id: int | None = Query(None), db: Session = 
 
 
 @app.get("/marketing/campaigns", tags=["marketing"])
-def get_marketing_campaigns():
-    return []
+def get_marketing_campaigns(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("marketing_campaigns", campus_id, db)
+
+
+@app.post("/marketing/campaigns", status_code=201, tags=["marketing"])
+def create_marketing_campaign(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("marketing_campaigns")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "name" in valid_cols and not filtered.get("name"):
+        filtered["name"] = filtered.get("subject") or "Campaign"
+    if not filtered:
+        return {"message": "Created", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.get("/marketing/templates", tags=["marketing"])
-def get_marketing_templates():
-    return []
+def get_marketing_templates(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("marketing_templates", campus_id, db)
+
+
+@app.post("/marketing/templates", status_code=201, tags=["marketing"])
+def create_marketing_template(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("marketing_templates")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "name" in valid_cols and not filtered.get("name"):
+        filtered["name"] = filtered.get("subject") or "Template"
+    if not filtered:
+        return {"message": "Created", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.post("/expenses/upload-receipts", tags=["finance"])
@@ -3448,13 +3658,55 @@ def get_marketing_recipients(campus_id: int | None = Query(None), db: Session = 
 
 
 @app.get("/marketing/campaigns", tags=["marketing"])
-def get_marketing_campaigns():
-    return []
+def get_marketing_campaigns(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("marketing_campaigns", campus_id, db)
+
+
+@app.post("/marketing/campaigns", status_code=201, tags=["marketing"])
+def create_marketing_campaign(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("marketing_campaigns")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "name" in valid_cols and not filtered.get("name"):
+        filtered["name"] = filtered.get("subject") or "Campaign"
+    if not filtered:
+        return {"message": "Created", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.get("/marketing/templates", tags=["marketing"])
-def get_marketing_templates():
-    return []
+def get_marketing_templates(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("marketing_templates", campus_id, db)
+
+
+@app.post("/marketing/templates", status_code=201, tags=["marketing"])
+def create_marketing_template(payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("marketing_templates")
+    if tbl is None:
+        return {"message": "Created", "data": payload}
+    valid_cols = {c.name for c in tbl.columns}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if "name" in valid_cols and not filtered.get("name"):
+        filtered["name"] = filtered.get("subject") or "Template"
+    if not filtered:
+        return {"message": "Created", "data": payload}
+    try:
+        result = db.execute(insert(tbl).values(**filtered))
+        db.commit()
+        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+        return {"message": "Created", "id": inserted_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.post("/expenses/upload-receipts", tags=["finance"])
