@@ -10,7 +10,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, status
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_swagger_ui_html
@@ -766,7 +766,13 @@ def get_marketing_campaigns(campus_id: int | None = Query(None), db: Session = D
 
 
 @app.post("/marketing/campaigns", status_code=201, tags=["marketing"])
-def create_marketing_campaign(payload: dict[str, Any], db: Session = Depends(get_db)):
+async def create_marketing_campaign(request: Request, db: Session = Depends(get_db)):
+    content_type = request.headers.get("content-type", "")
+    if "application/json" in content_type:
+        payload = await request.json()
+    else:
+        form = await request.form()
+        payload = {k: v for k, v in form.items() if isinstance(v, str)}
     tbl = metadata.tables.get("marketing_campaigns")
     if tbl is None:
         return {"message": "Created", "data": payload}
@@ -1266,7 +1272,13 @@ def get_marketing_campaigns(campus_id: int | None = Query(None), db: Session = D
 
 
 @app.post("/marketing/campaigns", status_code=201, tags=["marketing"])
-def create_marketing_campaign(payload: dict[str, Any], db: Session = Depends(get_db)):
+async def create_marketing_campaign(request: Request, db: Session = Depends(get_db)):
+    content_type = request.headers.get("content-type", "")
+    if "application/json" in content_type:
+        payload = await request.json()
+    else:
+        form = await request.form()
+        payload = {k: v for k, v in form.items() if isinstance(v, str)}
     tbl = metadata.tables.get("marketing_campaigns")
     if tbl is None:
         return {"message": "Created", "data": payload}
@@ -1947,7 +1959,13 @@ def get_marketing_campaigns(campus_id: int | None = Query(None), db: Session = D
 
 
 @app.post("/marketing/campaigns", status_code=201, tags=["marketing"])
-def create_marketing_campaign(payload: dict[str, Any], db: Session = Depends(get_db)):
+async def create_marketing_campaign(request: Request, db: Session = Depends(get_db)):
+    content_type = request.headers.get("content-type", "")
+    if "application/json" in content_type:
+        payload = await request.json()
+    else:
+        form = await request.form()
+        payload = {k: v for k, v in form.items() if isinstance(v, str)}
     tbl = metadata.tables.get("marketing_campaigns")
     if tbl is None:
         return {"message": "Created", "data": payload}
@@ -2482,7 +2500,13 @@ def get_marketing_campaigns(campus_id: int | None = Query(None), db: Session = D
 
 
 @app.post("/marketing/campaigns", status_code=201, tags=["marketing"])
-def create_marketing_campaign(payload: dict[str, Any], db: Session = Depends(get_db)):
+async def create_marketing_campaign(request: Request, db: Session = Depends(get_db)):
+    content_type = request.headers.get("content-type", "")
+    if "application/json" in content_type:
+        payload = await request.json()
+    else:
+        form = await request.form()
+        payload = {k: v for k, v in form.items() if isinstance(v, str)}
     tbl = metadata.tables.get("marketing_campaigns")
     if tbl is None:
         return {"message": "Created", "data": payload}
@@ -2982,7 +3006,13 @@ def get_marketing_campaigns(campus_id: int | None = Query(None), db: Session = D
 
 
 @app.post("/marketing/campaigns", status_code=201, tags=["marketing"])
-def create_marketing_campaign(payload: dict[str, Any], db: Session = Depends(get_db)):
+async def create_marketing_campaign(request: Request, db: Session = Depends(get_db)):
+    content_type = request.headers.get("content-type", "")
+    if "application/json" in content_type:
+        payload = await request.json()
+    else:
+        form = await request.form()
+        payload = {k: v for k, v in form.items() if isinstance(v, str)}
     tbl = metadata.tables.get("marketing_campaigns")
     if tbl is None:
         return {"message": "Created", "data": payload}
@@ -3663,7 +3693,13 @@ def get_marketing_campaigns(campus_id: int | None = Query(None), db: Session = D
 
 
 @app.post("/marketing/campaigns", status_code=201, tags=["marketing"])
-def create_marketing_campaign(payload: dict[str, Any], db: Session = Depends(get_db)):
+async def create_marketing_campaign(request: Request, db: Session = Depends(get_db)):
+    content_type = request.headers.get("content-type", "")
+    if "application/json" in content_type:
+        payload = await request.json()
+    else:
+        form = await request.form()
+        payload = {k: v for k, v in form.items() if isinstance(v, str)}
     tbl = metadata.tables.get("marketing_campaigns")
     if tbl is None:
         return {"message": "Created", "data": payload}
