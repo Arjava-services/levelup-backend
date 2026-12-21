@@ -583,6 +583,7 @@ def publish_schedule(payload: dict[str, Any]):
 
 
 @app.get("/schedule/assignments", tags=["schedule"])
+@app.get("/teacher/schedule-assignments", tags=["schedule"])
 def get_schedule_assignments(campus_id: int | None = Query(None)):
     return []
 
@@ -1027,6 +1028,7 @@ def publish_schedule(payload: dict[str, Any]):
 
 
 @app.get("/schedule/assignments", tags=["schedule"])
+@app.get("/teacher/schedule-assignments", tags=["schedule"])
 def get_schedule_assignments(campus_id: int | None = Query(None)):
     return []
 
@@ -1652,6 +1654,7 @@ def publish_schedule(payload: dict[str, Any]):
 
 
 @app.get("/schedule/assignments", tags=["schedule"])
+@app.get("/teacher/schedule-assignments", tags=["schedule"])
 def get_schedule_assignments(campus_id: int | None = Query(None)):
     return []
 
@@ -2131,6 +2134,7 @@ def publish_schedule(payload: dict[str, Any]):
 
 
 @app.get("/schedule/assignments", tags=["schedule"])
+@app.get("/teacher/schedule-assignments", tags=["schedule"])
 def get_schedule_assignments(campus_id: int | None = Query(None)):
     return []
 
@@ -2575,6 +2579,7 @@ def publish_schedule(payload: dict[str, Any]):
 
 
 @app.get("/schedule/assignments", tags=["schedule"])
+@app.get("/teacher/schedule-assignments", tags=["schedule"])
 def get_schedule_assignments(campus_id: int | None = Query(None)):
     return []
 
@@ -3200,6 +3205,7 @@ def publish_schedule(payload: dict[str, Any]):
 
 
 @app.get("/schedule/assignments", tags=["schedule"])
+@app.get("/teacher/schedule-assignments", tags=["schedule"])
 def get_schedule_assignments(campus_id: int | None = Query(None)):
     return []
 
