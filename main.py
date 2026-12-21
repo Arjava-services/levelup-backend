@@ -490,6 +490,8 @@ def create_belt_weekly_report(payload: dict[str, Any], db: Session = Depends(get
         raise HTTPException(status_code=500, detail="belt_weekly_reports table not loaded")
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -572,6 +574,8 @@ def save_teacher_schedule_settings(payload: dict[str, Any], db: Session = Depend
         return {"message": "Saved", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         return {"message": "Saved", "data": payload}
     try:
@@ -666,6 +670,8 @@ def create_task_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         return {"message": "Created", "data": payload}
     try:
@@ -685,6 +691,8 @@ def create_parent_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail="parents table not loaded")
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -762,6 +770,8 @@ def create_belt_teacher_alias(payload: dict[str, Any], db: Session = Depends(get
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         return {"message": "Assigned", "data": payload}
     try:
@@ -888,6 +898,8 @@ def create_belt_weekly_report(payload: dict[str, Any], db: Session = Depends(get
         raise HTTPException(status_code=500, detail="belt_weekly_reports table not loaded")
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -970,6 +982,8 @@ def save_teacher_schedule_settings(payload: dict[str, Any], db: Session = Depend
         return {"message": "Saved", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         return {"message": "Saved", "data": payload}
     try:
@@ -1064,6 +1078,8 @@ def create_task_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         return {"message": "Created", "data": payload}
     try:
@@ -1083,6 +1099,8 @@ def create_parent_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail="parents table not loaded")
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -1160,6 +1178,8 @@ def create_belt_teacher_alias(payload: dict[str, Any], db: Session = Depends(get
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         return {"message": "Assigned", "data": payload}
     try:
@@ -1467,6 +1487,8 @@ def create_belt_weekly_report(payload: dict[str, Any], db: Session = Depends(get
         raise HTTPException(status_code=500, detail="belt_weekly_reports table not loaded")
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -1549,6 +1571,8 @@ def save_teacher_schedule_settings(payload: dict[str, Any], db: Session = Depend
         return {"message": "Saved", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         return {"message": "Saved", "data": payload}
     try:
@@ -1643,6 +1667,8 @@ def create_task_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         return {"message": "Created", "data": payload}
     try:
@@ -1662,6 +1688,8 @@ def create_parent_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail="parents table not loaded")
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -1739,6 +1767,8 @@ def create_belt_teacher_alias(payload: dict[str, Any], db: Session = Depends(get
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         return {"message": "Assigned", "data": payload}
     try:
@@ -1900,6 +1930,8 @@ def create_belt_weekly_report(payload: dict[str, Any], db: Session = Depends(get
         raise HTTPException(status_code=500, detail="belt_weekly_reports table not loaded")
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -1982,6 +2014,8 @@ def save_teacher_schedule_settings(payload: dict[str, Any], db: Session = Depend
         return {"message": "Saved", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         return {"message": "Saved", "data": payload}
     try:
@@ -2076,6 +2110,8 @@ def create_task_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         return {"message": "Created", "data": payload}
     try:
@@ -2095,6 +2131,8 @@ def create_parent_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail="parents table not loaded")
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -2172,6 +2210,8 @@ def create_belt_teacher_alias(payload: dict[str, Any], db: Session = Depends(get
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         return {"message": "Assigned", "data": payload}
     try:
@@ -2298,6 +2338,8 @@ def create_belt_weekly_report(payload: dict[str, Any], db: Session = Depends(get
         raise HTTPException(status_code=500, detail="belt_weekly_reports table not loaded")
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -2380,6 +2422,8 @@ def save_teacher_schedule_settings(payload: dict[str, Any], db: Session = Depend
         return {"message": "Saved", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         return {"message": "Saved", "data": payload}
     try:
@@ -2474,6 +2518,8 @@ def create_task_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         return {"message": "Created", "data": payload}
     try:
@@ -2493,6 +2539,8 @@ def create_parent_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail="parents table not loaded")
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -2570,6 +2618,8 @@ def create_belt_teacher_alias(payload: dict[str, Any], db: Session = Depends(get
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         return {"message": "Assigned", "data": payload}
     try:
@@ -2877,6 +2927,8 @@ def create_belt_weekly_report(payload: dict[str, Any], db: Session = Depends(get
         raise HTTPException(status_code=500, detail="belt_weekly_reports table not loaded")
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -2959,6 +3011,8 @@ def save_teacher_schedule_settings(payload: dict[str, Any], db: Session = Depend
         return {"message": "Saved", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         return {"message": "Saved", "data": payload}
     try:
@@ -3053,6 +3107,8 @@ def create_task_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         return {"message": "Created", "data": payload}
     try:
@@ -3072,6 +3128,8 @@ def create_parent_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail="parents table not loaded")
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         raise HTTPException(status_code=400, detail="No valid columns provided")
     try:
@@ -3149,6 +3207,8 @@ def create_belt_teacher_alias(payload: dict[str, Any], db: Session = Depends(get
         return {"message": "Created", "data": payload}
     valid_cols = {c.name for c in tbl.columns}
     filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if filtered.get("due_date"):
+        filtered["due_date"] = str(filtered["due_date"])[:10]
     if not filtered:
         return {"message": "Assigned", "data": payload}
     try:
