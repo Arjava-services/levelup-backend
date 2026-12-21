@@ -598,6 +598,11 @@ def get_teacher_draft_schedule(campus_id: int | None = Query(None)):
     return {"campus_id": campus_id, "schedule": []}
 
 
+@app.post("/teacher/draft-schedule", tags=["teacher"])
+def save_teacher_draft_schedule(payload: dict[str, Any]):
+    return {"message": "Draft saved", "data": payload}
+
+
 @app.get("/teacher/schedule-settings", tags=["teacher"])
 def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     rows = fetch_by_campus("campus_calendar_settings", campus_id, db)
@@ -740,6 +745,14 @@ def create_parent_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
     except SQLAlchemyError as e:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/marketing/recipient-filter-options", tags=["marketing"])
+@app.get("/marketing/filter-options", tags=["marketing"])
+def get_marketing_filter_options(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    camps = fetch_by_campus("camps", campus_id, db)
+    classes = fetch_by_campus("belt_classes", campus_id, db)
+    return {"camps": camps, "belt_classes": classes}
 
 
 @app.get("/marketing/recipients", tags=["marketing"])
@@ -1043,6 +1056,11 @@ def get_teacher_draft_schedule(campus_id: int | None = Query(None)):
     return {"campus_id": campus_id, "schedule": []}
 
 
+@app.post("/teacher/draft-schedule", tags=["teacher"])
+def save_teacher_draft_schedule(payload: dict[str, Any]):
+    return {"message": "Draft saved", "data": payload}
+
+
 @app.get("/teacher/schedule-settings", tags=["teacher"])
 def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     rows = fetch_by_campus("campus_calendar_settings", campus_id, db)
@@ -1185,6 +1203,14 @@ def create_parent_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
     except SQLAlchemyError as e:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/marketing/recipient-filter-options", tags=["marketing"])
+@app.get("/marketing/filter-options", tags=["marketing"])
+def get_marketing_filter_options(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    camps = fetch_by_campus("camps", campus_id, db)
+    classes = fetch_by_campus("belt_classes", campus_id, db)
+    return {"camps": camps, "belt_classes": classes}
 
 
 @app.get("/marketing/recipients", tags=["marketing"])
@@ -1669,6 +1695,11 @@ def get_teacher_draft_schedule(campus_id: int | None = Query(None)):
     return {"campus_id": campus_id, "schedule": []}
 
 
+@app.post("/teacher/draft-schedule", tags=["teacher"])
+def save_teacher_draft_schedule(payload: dict[str, Any]):
+    return {"message": "Draft saved", "data": payload}
+
+
 @app.get("/teacher/schedule-settings", tags=["teacher"])
 def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     rows = fetch_by_campus("campus_calendar_settings", campus_id, db)
@@ -1811,6 +1842,14 @@ def create_parent_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
     except SQLAlchemyError as e:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/marketing/recipient-filter-options", tags=["marketing"])
+@app.get("/marketing/filter-options", tags=["marketing"])
+def get_marketing_filter_options(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    camps = fetch_by_campus("camps", campus_id, db)
+    classes = fetch_by_campus("belt_classes", campus_id, db)
+    return {"camps": camps, "belt_classes": classes}
 
 
 @app.get("/marketing/recipients", tags=["marketing"])
@@ -2149,6 +2188,11 @@ def get_teacher_draft_schedule(campus_id: int | None = Query(None)):
     return {"campus_id": campus_id, "schedule": []}
 
 
+@app.post("/teacher/draft-schedule", tags=["teacher"])
+def save_teacher_draft_schedule(payload: dict[str, Any]):
+    return {"message": "Draft saved", "data": payload}
+
+
 @app.get("/teacher/schedule-settings", tags=["teacher"])
 def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     rows = fetch_by_campus("campus_calendar_settings", campus_id, db)
@@ -2291,6 +2335,14 @@ def create_parent_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
     except SQLAlchemyError as e:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/marketing/recipient-filter-options", tags=["marketing"])
+@app.get("/marketing/filter-options", tags=["marketing"])
+def get_marketing_filter_options(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    camps = fetch_by_campus("camps", campus_id, db)
+    classes = fetch_by_campus("belt_classes", campus_id, db)
+    return {"camps": camps, "belt_classes": classes}
 
 
 @app.get("/marketing/recipients", tags=["marketing"])
@@ -2594,6 +2646,11 @@ def get_teacher_draft_schedule(campus_id: int | None = Query(None)):
     return {"campus_id": campus_id, "schedule": []}
 
 
+@app.post("/teacher/draft-schedule", tags=["teacher"])
+def save_teacher_draft_schedule(payload: dict[str, Any]):
+    return {"message": "Draft saved", "data": payload}
+
+
 @app.get("/teacher/schedule-settings", tags=["teacher"])
 def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     rows = fetch_by_campus("campus_calendar_settings", campus_id, db)
@@ -2736,6 +2793,14 @@ def create_parent_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
     except SQLAlchemyError as e:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/marketing/recipient-filter-options", tags=["marketing"])
+@app.get("/marketing/filter-options", tags=["marketing"])
+def get_marketing_filter_options(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    camps = fetch_by_campus("camps", campus_id, db)
+    classes = fetch_by_campus("belt_classes", campus_id, db)
+    return {"camps": camps, "belt_classes": classes}
 
 
 @app.get("/marketing/recipients", tags=["marketing"])
@@ -3220,6 +3285,11 @@ def get_teacher_draft_schedule(campus_id: int | None = Query(None)):
     return {"campus_id": campus_id, "schedule": []}
 
 
+@app.post("/teacher/draft-schedule", tags=["teacher"])
+def save_teacher_draft_schedule(payload: dict[str, Any]):
+    return {"message": "Draft saved", "data": payload}
+
+
 @app.get("/teacher/schedule-settings", tags=["teacher"])
 def get_teacher_schedule_settings(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     rows = fetch_by_campus("campus_calendar_settings", campus_id, db)
@@ -3362,6 +3432,14 @@ def create_parent_alias(payload: dict[str, Any], db: Session = Depends(get_db)):
     except SQLAlchemyError as e:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.get("/marketing/recipient-filter-options", tags=["marketing"])
+@app.get("/marketing/filter-options", tags=["marketing"])
+def get_marketing_filter_options(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    camps = fetch_by_campus("camps", campus_id, db)
+    classes = fetch_by_campus("belt_classes", campus_id, db)
+    return {"camps": camps, "belt_classes": classes}
 
 
 @app.get("/marketing/recipients", tags=["marketing"])
