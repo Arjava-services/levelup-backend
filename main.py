@@ -267,6 +267,16 @@ def send_email(to_email: str, subject: str, body: str):
         server.send_message(msg)
 
 
+@app.get("/email-logs", tags=["email"])
+@app.get("/api/email-logs", tags=["email"])
+def get_email_logs(limit: int = Query(50, ge=1, le=500), db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("email_logs")
+    if tbl is None:
+        return []
+    stmt = select(tbl).order_by(tbl.c.id.desc()).limit(limit)
+    return [serialize_row(r) for r in db.execute(stmt).fetchall()]
+
+
 @app.post("/send-email", tags=["email"])
 @app.post("/api/send-email", tags=["email"])
 def send_email_endpoint(payload: dict[str, Any], db: Session = Depends(get_db)):
