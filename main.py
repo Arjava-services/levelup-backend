@@ -4,10 +4,12 @@ import hmac
 import json
 import os
 import secrets
+import smtplib
 import time
 from contextlib import asynccontextmanager
 from datetime import date, datetime
 from decimal import Decimal
+from email.message import EmailMessage
 from typing import Any
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request, status
@@ -46,6 +48,7 @@ TABLES = [
     "daily_report_drafts",
     "daily_reports",
     "device_geofence_logs",
+    "email_logs",
     "expense_categories",
     "expenses",
     "family_availabilities",
@@ -240,6 +243,69 @@ def get_secured_openapi(_: str = Depends(verify_docs_credentials)):
 @app.get("/health", tags=["system"])
 def health_check():
     return {"status": "ok", "database": "levelup_academy"}
+
+
+def send_email(to_email: str, subject: str, body: str):
+    smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com")
+    smtp_port = int(os.getenv("SMTP_PORT", "587"))
+    smtp_user = os.getenv("SMTP_USER", "")
+    smtp_password = os.getenv("SMTP_PASSWORD", "")
+    smtp_from = os.getenv("SMTP_FROM", smtp_user)
+
+    if not smtp_user or not smtp_password:
+        raise HTTPException(status_code=500, detail="SMTP credentials not configured")
+
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = smtp_from
+    msg["To"] = to_email
+    msg.set_content(body)
+
+    with smtplib.SMTP(smtp_host, smtp_port) as server:
+        server.starttls()
+        server.login(smtp_user, smtp_password)
+        server.send_message(msg)
+
+
+@app.post("/send-email", tags=["email"])
+@app.post("/api/send-email", tags=["email"])
+def send_email_endpoint(payload: dict[str, Any], db: Session = Depends(get_db)):
+    to_email = str(payload.get("to") or payload.get("to_email") or "").strip()
+    subject = str(payload.get("subject") or "LevelUp Academy")
+    body = str(payload.get("body") or payload.get("message") or "")
+    if not to_email:
+        raise HTTPException(status_code=400, detail="Recipient email is required")
+
+    logs_tbl = metadata.tables.get("email_logs")
+    try:
+        send_email(to_email, subject, body)
+        if logs_tbl is not None:
+            db.execute(
+                insert(logs_tbl).values(
+                    to_email=to_email,
+                    subject=subject,
+                    body=body,
+                    status="sent",
+                )
+            )
+            db.commit()
+        return {"message": "Email sent", "to": to_email}
+    except Exception as e:
+        if logs_tbl is not None:
+            try:
+                db.execute(
+                    insert(logs_tbl).values(
+                        to_email=to_email,
+                        subject=subject,
+                        body=body,
+                        status="failed",
+                        error_message=str(e),
+                    )
+                )
+                db.commit()
+            except SQLAlchemyError:
+                db.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.get("/versions/current", tags=["system"])
