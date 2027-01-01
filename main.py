@@ -26,6 +26,7 @@ from database import engine, get_db, metadata
 TABLES = [
     "admin_campuses",
     "admin_users",
+    "allowed_emails",
     "app_versions",
     "attendance",
     "belt_class_attendance",
@@ -285,6 +286,14 @@ def send_email_endpoint(payload: dict[str, Any], db: Session = Depends(get_db)):
     body = str(payload.get("body") or payload.get("message") or "")
     if not to_email:
         raise HTTPException(status_code=400, detail="Recipient email is required")
+
+    allowed_tbl = metadata.tables.get("allowed_emails")
+    if allowed_tbl is not None:
+        allowed_row = db.execute(
+            select(allowed_tbl).where(func.lower(allowed_tbl.c.email) == to_email.lower())
+        ).fetchone()
+        if not allowed_row:
+            raise HTTPException(status_code=403, detail="Email is not in allowed_emails table")
 
     logs_tbl = metadata.tables.get("email_logs")
     try:
