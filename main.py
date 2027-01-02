@@ -1,4 +1,5 @@
 import base64
+from collections import defaultdict
 import hashlib
 import hmac
 import json
@@ -278,9 +279,43 @@ def get_email_logs(limit: int = Query(50, ge=1, le=500), db: Session = Depends(g
     return [serialize_row(r) for r in db.execute(stmt).fetchall()]
 
 
+EMAIL_RATE_LIMIT = defaultdict(list)
+
+
+def verify_email_auth(request: Request):
+    api_key = os.getenv("EMAIL_API_KEY", "")
+    req_key = request.headers.get("x-api-key", "")
+    if api_key and req_key and secrets.compare_digest(req_key, api_key):
+        return
+    auth = request.headers.get("authorization", "")
+    if not auth.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Missing Bearer token or X-API-Key")
+    token = auth.split(" ", 1)[1].strip()
+    parts = token.split(".")
+    if len(parts) != 3:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    signing_input = f"{parts[0]}.{parts[1]}"
+    expected_sig = hmac.new(JWT_SECRET.encode("utf-8"), signing_input.encode("utf-8"), hashlib.sha256).digest()
+    expected_b64 = base64.urlsafe_b64encode(expected_sig).rstrip(b"=").decode("ascii")
+    if not secrets.compare_digest(parts[2], expected_b64):
+        raise HTTPException(status_code=401, detail="Invalid token signature")
+
+
+def check_email_rate_limit(request: Request, max_requests: int = 10, window_seconds: int = 60):
+    client_ip = request.client.host if request.client else "unknown"
+    now = time.time()
+    recent = [t for t in EMAIL_RATE_LIMIT[client_ip] if now - t < window_seconds]
+    if len(recent) >= max_requests:
+        raise HTTPException(status_code=429, detail="Rate limit exceeded. Try again later.")
+    recent.append(now)
+    EMAIL_RATE_LIMIT[client_ip] = recent
+
+
 @app.post("/send-email", tags=["email"])
 @app.post("/api/send-email", tags=["email"])
-def send_email_endpoint(payload: dict[str, Any], db: Session = Depends(get_db)):
+def send_email_endpoint(payload: dict[str, Any], request: Request, db: Session = Depends(get_db)):
+    verify_email_auth(request)
+    check_email_rate_limit(request)
     to_email = str(payload.get("to") or payload.get("to_email") or "").strip()
     subject = str(payload.get("subject") or "LevelUp Academy")
     body = str(payload.get("body") or payload.get("message") or "")
