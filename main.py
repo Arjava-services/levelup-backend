@@ -1529,6 +1529,43 @@ def teacher_overview(db: Session = Depends(get_db)):
     }
 
 
+@app.put("/campuses/{campus_id}", tags=["campuses"])
+@app.patch("/campuses/{campus_id}", tags=["campuses"])
+def update_campus_alias(campus_id: int, payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("campuses")
+    if tbl is None:
+        raise HTTPException(status_code=500, detail="campuses table not loaded")
+    valid_cols = {c.name for c in tbl.columns if c.name != "campus_id"}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided to update")
+    try:
+        result = db.execute(update(tbl).where(tbl.c.campus_id == campus_id).values(**filtered))
+        db.commit()
+        if result.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Campus not found")
+        return {"message": "Updated", "campus_id": campus_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.delete("/campuses/{campus_id}", tags=["campuses"])
+def delete_campus_alias(campus_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("campuses")
+    if tbl is None:
+        raise HTTPException(status_code=500, detail="campuses table not loaded")
+    try:
+        result = db.execute(delete(tbl).where(tbl.c.campus_id == campus_id))
+        db.commit()
+        if result.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Campus not found")
+        return {"message": "Deleted", "campus_id": campus_id}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
 @app.get("/campuses/{campus_id}/details", tags=["campuses"])
 @app.get("/api/campuses/{campus_id}/details", tags=["campuses"])
 def get_campus_details(campus_id: int, db: Session = Depends(get_db)):
@@ -3261,6 +3298,43 @@ def teacher_overview(db: Session = Depends(get_db)):
         "camps": fetch_all(camps_table),
         "teachers": fetch_all(teachers_table),
     }
+
+
+@app.put("/campuses/{campus_id}", tags=["campuses"])
+@app.patch("/campuses/{campus_id}", tags=["campuses"])
+def update_campus_alias(campus_id: int, payload: dict[str, Any], db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("campuses")
+    if tbl is None:
+        raise HTTPException(status_code=500, detail="campuses table not loaded")
+    valid_cols = {c.name for c in tbl.columns if c.name != "campus_id"}
+    filtered = {k: v for k, v in payload.items() if k in valid_cols}
+    if not filtered:
+        raise HTTPException(status_code=400, detail="No valid columns provided to update")
+    try:
+        result = db.execute(update(tbl).where(tbl.c.campus_id == campus_id).values(**filtered))
+        db.commit()
+        if result.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Campus not found")
+        return {"message": "Updated", "campus_id": campus_id, "data": filtered}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+
+@app.delete("/campuses/{campus_id}", tags=["campuses"])
+def delete_campus_alias(campus_id: int, db: Session = Depends(get_db)):
+    tbl = metadata.tables.get("campuses")
+    if tbl is None:
+        raise HTTPException(status_code=500, detail="campuses table not loaded")
+    try:
+        result = db.execute(delete(tbl).where(tbl.c.campus_id == campus_id))
+        db.commit()
+        if result.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Campus not found")
+        return {"message": "Deleted", "campus_id": campus_id}
+    except SQLAlchemyError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
 
 
 @app.get("/campuses/{campus_id}/details", tags=["campuses"])
