@@ -3,6 +3,7 @@ from collections import defaultdict
 import hashlib
 import hmac
 import json
+import logging
 import os
 import secrets
 import smtplib
@@ -247,7 +248,20 @@ def health_check():
     return {"status": "ok", "database": "levelup_academy"}
 
 
-def send_email(to_email: str, subject: str, body: str):
+logger = logging.getLogger("levelup_api")
+MAX_POSTER_BYTES = 5 * 1024 * 1024
+ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg"}
+ALLOWED_IMAGE_MIMES = {"image/png", "image/jpeg", "image/jpg"}
+
+
+def send_email(
+    to_email: str,
+    subject: str,
+    body: str,
+    poster_bytes: bytes | None = None,
+    poster_filename: str | None = None,
+    poster_subtype: str | None = None,
+):
     smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com")
     smtp_port = int(os.getenv("SMTP_PORT", "587"))
     smtp_user = os.getenv("SMTP_USER", "")
@@ -261,12 +275,41 @@ def send_email(to_email: str, subject: str, body: str):
     msg["Subject"] = subject
     msg["From"] = smtp_from
     msg["To"] = to_email
-    msg.set_content(body)
+    msg.set_content(body or " ")
 
-    with smtplib.SMTP(smtp_host, smtp_port) as server:
+    if poster_bytes and poster_subtype:
+        cid = "poster_image"
+        html_body = f"""
+        <html>
+          <body>
+            <p>{body.replace(chr(10), '<br>')}</p>
+            <div style="margin-top:16px;">
+              <img src="cid:{cid}" alt="Poster" style="max-width:100%;height:auto;border-radius:8px;" />
+            </div>
+          </body>
+        </html>
+        """
+        msg.add_alternative(html_body, subtype="html")
+        html_part = msg.get_payload()[-1]
+        html_part.add_related(
+            poster_bytes,
+            maintype="image",
+            subtype=poster_subtype,
+            cid=f"<{cid}>",
+            filename=poster_filename or f"poster.{poster_subtype}",
+        )
+        msg.add_attachment(
+            poster_bytes,
+            maintype="image",
+            subtype=poster_subtype,
+            filename=poster_filename or f"poster.{poster_subtype}",
+        )
+
+    with smtplib.SMTP(smtp_host, smtp_port, timeout=20) as server:
         server.starttls()
         server.login(smtp_user, smtp_password)
         server.send_message(msg)
+    logger.info("Email sent to %s (has_poster=%s)", to_email, bool(poster_bytes))
 
 
 @app.get("/email-logs", tags=["email"])
@@ -313,9 +356,32 @@ def check_email_rate_limit(request: Request, max_requests: int = 10, window_seco
 
 @app.post("/send-email", tags=["email"])
 @app.post("/api/send-email", tags=["email"])
-def send_email_endpoint(payload: dict[str, Any], request: Request, db: Session = Depends(get_db)):
+async def send_email_endpoint(request: Request, db: Session = Depends(get_db)):
     verify_email_auth(request)
     check_email_rate_limit(request)
+
+    content_type = request.headers.get("content-type", "")
+    poster_bytes: bytes | None = None
+    poster_filename: str | None = None
+    poster_subtype: str | None = None
+
+    if "application/json" in content_type:
+        payload = await request.json()
+    else:
+        form = await request.form()
+        payload = {k: v for k, v in form.items() if isinstance(v, str)}
+        upload = form.get("poster") or form.get("image") or form.get("file")
+        if upload is not None and hasattr(upload, "read"):
+            poster_filename = getattr(upload, "filename", "poster.png") or "poster.png"
+            ext = os.path.splitext(poster_filename)[1].lower()
+            upload_ct = (getattr(upload, "content_type", "") or "").lower()
+            if ext not in ALLOWED_IMAGE_EXTS and upload_ct not in ALLOWED_IMAGE_MIMES:
+                raise HTTPException(status_code=400, detail="Only PNG, JPG, and JPEG poster images are allowed")
+            poster_bytes = await upload.read()
+            if len(poster_bytes) > MAX_POSTER_BYTES:
+                raise HTTPException(status_code=400, detail="Poster image exceeds 5 MB limit")
+            poster_subtype = "png" if (ext == ".png" or "png" in upload_ct) else "jpeg"
+
     to_email = str(payload.get("to") or payload.get("to_email") or "").strip()
     subject = str(payload.get("subject") or "LevelUp Academy")
     body = str(payload.get("body") or payload.get("message") or "")
@@ -332,7 +398,7 @@ def send_email_endpoint(payload: dict[str, Any], request: Request, db: Session =
 
     logs_tbl = metadata.tables.get("email_logs")
     try:
-        send_email(to_email, subject, body)
+        send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype)
         if logs_tbl is not None:
             db.execute(
                 insert(logs_tbl).values(
