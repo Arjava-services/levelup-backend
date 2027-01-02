@@ -755,6 +755,16 @@ def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
 
 
+@app.get("/admin/reports/access-logs", tags=["reports"])
+def get_admin_reports_access_logs(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parent_report_access_logs", campus_id, db)
+
+
+@app.get("/admin/audit-logs/login-attempts", tags=["audit"])
+def get_admin_audit_login_attempts(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("invalid_access_logs", campus_id, db)
+
+
 @app.get("/camps/parent-engagement-summary", tags=["engagement"])
 def get_camps_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     logs = fetch_by_campus("parent_report_access_logs", campus_id, db)
@@ -1259,6 +1269,16 @@ def save_teacher_schedule_settings(payload: dict[str, Any], db: Session = Depend
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.get("/admin/reports/access-logs", tags=["reports"])
+def get_admin_reports_access_logs(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parent_report_access_logs", campus_id, db)
+
+
+@app.get("/admin/audit-logs/login-attempts", tags=["audit"])
+def get_admin_audit_login_attempts(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("invalid_access_logs", campus_id, db)
 
 
 @app.get("/camps/parent-engagement-summary", tags=["engagement"])
@@ -1983,6 +2003,16 @@ def save_teacher_schedule_settings(payload: dict[str, Any], db: Session = Depend
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.get("/admin/reports/access-logs", tags=["reports"])
+def get_admin_reports_access_logs(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parent_report_access_logs", campus_id, db)
+
+
+@app.get("/admin/audit-logs/login-attempts", tags=["audit"])
+def get_admin_audit_login_attempts(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("invalid_access_logs", campus_id, db)
 
 
 @app.get("/camps/parent-engagement-summary", tags=["engagement"])
@@ -2526,6 +2556,16 @@ def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
 
 
+@app.get("/admin/reports/access-logs", tags=["reports"])
+def get_admin_reports_access_logs(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parent_report_access_logs", campus_id, db)
+
+
+@app.get("/admin/audit-logs/login-attempts", tags=["audit"])
+def get_admin_audit_login_attempts(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("invalid_access_logs", campus_id, db)
+
+
 @app.get("/camps/parent-engagement-summary", tags=["engagement"])
 def get_camps_parent_engagement(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
     logs = fetch_by_campus("parent_report_access_logs", campus_id, db)
@@ -3030,6 +3070,16 @@ def save_teacher_schedule_settings(payload: dict[str, Any], db: Session = Depend
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.get("/admin/reports/access-logs", tags=["reports"])
+def get_admin_reports_access_logs(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parent_report_access_logs", campus_id, db)
+
+
+@app.get("/admin/audit-logs/login-attempts", tags=["audit"])
+def get_admin_audit_login_attempts(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("invalid_access_logs", campus_id, db)
 
 
 @app.get("/camps/parent-engagement-summary", tags=["engagement"])
@@ -3754,6 +3804,16 @@ def save_teacher_schedule_settings(payload: dict[str, Any], db: Session = Depend
 @app.post("/teacher/upload", tags=["teacher"])
 def teacher_upload_placeholder():
     return {"message": "Uploaded", "url": ""}
+
+
+@app.get("/admin/reports/access-logs", tags=["reports"])
+def get_admin_reports_access_logs(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("parent_report_access_logs", campus_id, db)
+
+
+@app.get("/admin/audit-logs/login-attempts", tags=["audit"])
+def get_admin_audit_login_attempts(campus_id: int | None = Query(None), db: Session = Depends(get_db)):
+    return fetch_by_campus("invalid_access_logs", campus_id, db)
 
 
 @app.get("/camps/parent-engagement-summary", tags=["engagement"])
