@@ -973,13 +973,11 @@ async def create_marketing_campaign(request: Request, db: Session = Depends(get_
     else:
         form = await request.form()
         payload = {k: v for k, v in form.items() if isinstance(v, str)}
-        upload = (
-            form.get("poster")
-            or form.get("image")
-            or form.get("file")
-            or form.get("attachment")
-            or form.get("attachments")
-        )
+        upload = None
+        for _, val in form.multi_items():
+            if hasattr(val, "read"):
+                upload = val
+                break
         if upload is not None and hasattr(upload, "read"):
             poster_filename = getattr(upload, "filename", "poster.png") or "poster.png"
             ext = os.path.splitext(poster_filename)[1].lower()
@@ -1541,13 +1539,11 @@ async def create_marketing_campaign(request: Request, db: Session = Depends(get_
     else:
         form = await request.form()
         payload = {k: v for k, v in form.items() if isinstance(v, str)}
-        upload = (
-            form.get("poster")
-            or form.get("image")
-            or form.get("file")
-            or form.get("attachment")
-            or form.get("attachments")
-        )
+        upload = None
+        for _, val in form.multi_items():
+            if hasattr(val, "read"):
+                upload = val
+                break
         if upload is not None and hasattr(upload, "read"):
             poster_filename = getattr(upload, "filename", "poster.png") or "poster.png"
             ext = os.path.splitext(poster_filename)[1].lower()
@@ -2327,13 +2323,11 @@ async def create_marketing_campaign(request: Request, db: Session = Depends(get_
     else:
         form = await request.form()
         payload = {k: v for k, v in form.items() if isinstance(v, str)}
-        upload = (
-            form.get("poster")
-            or form.get("image")
-            or form.get("file")
-            or form.get("attachment")
-            or form.get("attachments")
-        )
+        upload = None
+        for _, val in form.multi_items():
+            if hasattr(val, "read"):
+                upload = val
+                break
         if upload is not None and hasattr(upload, "read"):
             poster_filename = getattr(upload, "filename", "poster.png") or "poster.png"
             ext = os.path.splitext(poster_filename)[1].lower()
@@ -2930,13 +2924,11 @@ async def create_marketing_campaign(request: Request, db: Session = Depends(get_
     else:
         form = await request.form()
         payload = {k: v for k, v in form.items() if isinstance(v, str)}
-        upload = (
-            form.get("poster")
-            or form.get("image")
-            or form.get("file")
-            or form.get("attachment")
-            or form.get("attachments")
-        )
+        upload = None
+        for _, val in form.multi_items():
+            if hasattr(val, "read"):
+                upload = val
+                break
         if upload is not None and hasattr(upload, "read"):
             poster_filename = getattr(upload, "filename", "poster.png") or "poster.png"
             ext = os.path.splitext(poster_filename)[1].lower()
@@ -3498,13 +3490,11 @@ async def create_marketing_campaign(request: Request, db: Session = Depends(get_
     else:
         form = await request.form()
         payload = {k: v for k, v in form.items() if isinstance(v, str)}
-        upload = (
-            form.get("poster")
-            or form.get("image")
-            or form.get("file")
-            or form.get("attachment")
-            or form.get("attachments")
-        )
+        upload = None
+        for _, val in form.multi_items():
+            if hasattr(val, "read"):
+                upload = val
+                break
         if upload is not None and hasattr(upload, "read"):
             poster_filename = getattr(upload, "filename", "poster.png") or "poster.png"
             ext = os.path.splitext(poster_filename)[1].lower()
@@ -4284,13 +4274,11 @@ async def create_marketing_campaign(request: Request, db: Session = Depends(get_
     else:
         form = await request.form()
         payload = {k: v for k, v in form.items() if isinstance(v, str)}
-        upload = (
-            form.get("poster")
-            or form.get("image")
-            or form.get("file")
-            or form.get("attachment")
-            or form.get("attachments")
-        )
+        upload = None
+        for _, val in form.multi_items():
+            if hasattr(val, "read"):
+                upload = val
+                break
         if upload is not None and hasattr(upload, "read"):
             poster_filename = getattr(upload, "filename", "poster.png") or "poster.png"
             ext = os.path.splitext(poster_filename)[1].lower()
