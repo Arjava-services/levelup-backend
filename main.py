@@ -964,28 +964,80 @@ def get_marketing_campaigns(campus_id: int | None = Query(None), db: Session = D
 @app.post("/marketing/campaigns", status_code=201, tags=["marketing"])
 async def create_marketing_campaign(request: Request, db: Session = Depends(get_db)):
     content_type = request.headers.get("content-type", "")
+    poster_bytes: bytes | None = None
+    poster_filename: str | None = None
+    poster_subtype: str | None = None
+
     if "application/json" in content_type:
         payload = await request.json()
     else:
         form = await request.form()
         payload = {k: v for k, v in form.items() if isinstance(v, str)}
+        upload = (
+            form.get("poster")
+            or form.get("image")
+            or form.get("file")
+            or form.get("attachment")
+            or form.get("attachments")
+        )
+        if upload is not None and hasattr(upload, "read"):
+            poster_filename = getattr(upload, "filename", "poster.png") or "poster.png"
+            ext = os.path.splitext(poster_filename)[1].lower()
+            upload_ct = (getattr(upload, "content_type", "") or "").lower()
+            if ext not in ALLOWED_IMAGE_EXTS and upload_ct not in ALLOWED_IMAGE_MIMES:
+                raise HTTPException(status_code=400, detail="Only PNG, JPG, and JPEG poster images are allowed")
+            poster_bytes = await upload.read()
+            if len(poster_bytes) > MAX_POSTER_BYTES:
+                raise HTTPException(status_code=400, detail="Poster image exceeds 5 MB limit")
+            poster_subtype = "png" if (ext == ".png" or "png" in upload_ct) else "jpeg"
+
     tbl = metadata.tables.get("marketing_campaigns")
-    if tbl is None:
-        return {"message": "Created", "data": payload}
-    valid_cols = {c.name for c in tbl.columns}
-    filtered = {k: v for k, v in payload.items() if k in valid_cols}
-    if "name" in valid_cols and not filtered.get("name"):
-        filtered["name"] = filtered.get("subject") or "Campaign"
-    if not filtered:
-        return {"message": "Created", "data": payload}
-    try:
-        result = db.execute(insert(tbl).values(**filtered))
-        db.commit()
-        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
-        return {"message": "Created", "id": inserted_id, "data": filtered}
-    except SQLAlchemyError as e:
-        db.rollback()
-        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+    inserted_id = None
+    filtered: dict[str, Any] = {}
+    if tbl is not None:
+        valid_cols = {c.name for c in tbl.columns}
+        filtered = {k: v for k, v in payload.items() if k in valid_cols}
+        if "name" in valid_cols and not filtered.get("name"):
+            filtered["name"] = filtered.get("subject") or "Campaign"
+        if filtered:
+            try:
+                result = db.execute(insert(tbl).values(**filtered))
+                db.commit()
+                inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+            except SQLAlchemyError as e:
+                db.rollback()
+                raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+    allowed_tbl = metadata.tables.get("allowed_emails")
+    logs_tbl = metadata.tables.get("email_logs")
+    sent_to: list[str] = []
+    if allowed_tbl is not None:
+        subject = str(payload.get("subject") or payload.get("name") or "LevelUp Academy")
+        body = str(payload.get("body") or payload.get("message") or "")
+        rows = db.execute(select(allowed_tbl)).fetchall()
+        for r in rows:
+            row_data = serialize_row(r)
+            if row_data.get("is_active", 1) == 0:
+                continue
+            to_email = str(row_data.get("email", "")).strip()
+            if not to_email:
+                continue
+            try:
+                send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype)
+                sent_to.append(to_email)
+                if logs_tbl is not None:
+                    db.execute(insert(logs_tbl).values(to_email=to_email, subject=subject, body=body, status="sent"))
+                    db.commit()
+            except Exception as e:
+                logger.error("Campaign email failed for %s: %s", to_email, e)
+                if logs_tbl is not None:
+                    try:
+                        db.execute(insert(logs_tbl).values(to_email=to_email, subject=subject, body=body, status="failed", error_message=str(e)))
+                        db.commit()
+                    except SQLAlchemyError:
+                        db.rollback()
+
+    return {"message": "Created", "id": inserted_id, "data": filtered or payload, "emails_sent": sent_to}
 
 
 @app.get("/marketing/templates", tags=["marketing"])
@@ -1480,28 +1532,80 @@ def get_marketing_campaigns(campus_id: int | None = Query(None), db: Session = D
 @app.post("/marketing/campaigns", status_code=201, tags=["marketing"])
 async def create_marketing_campaign(request: Request, db: Session = Depends(get_db)):
     content_type = request.headers.get("content-type", "")
+    poster_bytes: bytes | None = None
+    poster_filename: str | None = None
+    poster_subtype: str | None = None
+
     if "application/json" in content_type:
         payload = await request.json()
     else:
         form = await request.form()
         payload = {k: v for k, v in form.items() if isinstance(v, str)}
+        upload = (
+            form.get("poster")
+            or form.get("image")
+            or form.get("file")
+            or form.get("attachment")
+            or form.get("attachments")
+        )
+        if upload is not None and hasattr(upload, "read"):
+            poster_filename = getattr(upload, "filename", "poster.png") or "poster.png"
+            ext = os.path.splitext(poster_filename)[1].lower()
+            upload_ct = (getattr(upload, "content_type", "") or "").lower()
+            if ext not in ALLOWED_IMAGE_EXTS and upload_ct not in ALLOWED_IMAGE_MIMES:
+                raise HTTPException(status_code=400, detail="Only PNG, JPG, and JPEG poster images are allowed")
+            poster_bytes = await upload.read()
+            if len(poster_bytes) > MAX_POSTER_BYTES:
+                raise HTTPException(status_code=400, detail="Poster image exceeds 5 MB limit")
+            poster_subtype = "png" if (ext == ".png" or "png" in upload_ct) else "jpeg"
+
     tbl = metadata.tables.get("marketing_campaigns")
-    if tbl is None:
-        return {"message": "Created", "data": payload}
-    valid_cols = {c.name for c in tbl.columns}
-    filtered = {k: v for k, v in payload.items() if k in valid_cols}
-    if "name" in valid_cols and not filtered.get("name"):
-        filtered["name"] = filtered.get("subject") or "Campaign"
-    if not filtered:
-        return {"message": "Created", "data": payload}
-    try:
-        result = db.execute(insert(tbl).values(**filtered))
-        db.commit()
-        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
-        return {"message": "Created", "id": inserted_id, "data": filtered}
-    except SQLAlchemyError as e:
-        db.rollback()
-        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+    inserted_id = None
+    filtered: dict[str, Any] = {}
+    if tbl is not None:
+        valid_cols = {c.name for c in tbl.columns}
+        filtered = {k: v for k, v in payload.items() if k in valid_cols}
+        if "name" in valid_cols and not filtered.get("name"):
+            filtered["name"] = filtered.get("subject") or "Campaign"
+        if filtered:
+            try:
+                result = db.execute(insert(tbl).values(**filtered))
+                db.commit()
+                inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+            except SQLAlchemyError as e:
+                db.rollback()
+                raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+    allowed_tbl = metadata.tables.get("allowed_emails")
+    logs_tbl = metadata.tables.get("email_logs")
+    sent_to: list[str] = []
+    if allowed_tbl is not None:
+        subject = str(payload.get("subject") or payload.get("name") or "LevelUp Academy")
+        body = str(payload.get("body") or payload.get("message") or "")
+        rows = db.execute(select(allowed_tbl)).fetchall()
+        for r in rows:
+            row_data = serialize_row(r)
+            if row_data.get("is_active", 1) == 0:
+                continue
+            to_email = str(row_data.get("email", "")).strip()
+            if not to_email:
+                continue
+            try:
+                send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype)
+                sent_to.append(to_email)
+                if logs_tbl is not None:
+                    db.execute(insert(logs_tbl).values(to_email=to_email, subject=subject, body=body, status="sent"))
+                    db.commit()
+            except Exception as e:
+                logger.error("Campaign email failed for %s: %s", to_email, e)
+                if logs_tbl is not None:
+                    try:
+                        db.execute(insert(logs_tbl).values(to_email=to_email, subject=subject, body=body, status="failed", error_message=str(e)))
+                        db.commit()
+                    except SQLAlchemyError:
+                        db.rollback()
+
+    return {"message": "Created", "id": inserted_id, "data": filtered or payload, "emails_sent": sent_to}
 
 
 @app.get("/marketing/templates", tags=["marketing"])
@@ -2214,28 +2318,80 @@ def get_marketing_campaigns(campus_id: int | None = Query(None), db: Session = D
 @app.post("/marketing/campaigns", status_code=201, tags=["marketing"])
 async def create_marketing_campaign(request: Request, db: Session = Depends(get_db)):
     content_type = request.headers.get("content-type", "")
+    poster_bytes: bytes | None = None
+    poster_filename: str | None = None
+    poster_subtype: str | None = None
+
     if "application/json" in content_type:
         payload = await request.json()
     else:
         form = await request.form()
         payload = {k: v for k, v in form.items() if isinstance(v, str)}
+        upload = (
+            form.get("poster")
+            or form.get("image")
+            or form.get("file")
+            or form.get("attachment")
+            or form.get("attachments")
+        )
+        if upload is not None and hasattr(upload, "read"):
+            poster_filename = getattr(upload, "filename", "poster.png") or "poster.png"
+            ext = os.path.splitext(poster_filename)[1].lower()
+            upload_ct = (getattr(upload, "content_type", "") or "").lower()
+            if ext not in ALLOWED_IMAGE_EXTS and upload_ct not in ALLOWED_IMAGE_MIMES:
+                raise HTTPException(status_code=400, detail="Only PNG, JPG, and JPEG poster images are allowed")
+            poster_bytes = await upload.read()
+            if len(poster_bytes) > MAX_POSTER_BYTES:
+                raise HTTPException(status_code=400, detail="Poster image exceeds 5 MB limit")
+            poster_subtype = "png" if (ext == ".png" or "png" in upload_ct) else "jpeg"
+
     tbl = metadata.tables.get("marketing_campaigns")
-    if tbl is None:
-        return {"message": "Created", "data": payload}
-    valid_cols = {c.name for c in tbl.columns}
-    filtered = {k: v for k, v in payload.items() if k in valid_cols}
-    if "name" in valid_cols and not filtered.get("name"):
-        filtered["name"] = filtered.get("subject") or "Campaign"
-    if not filtered:
-        return {"message": "Created", "data": payload}
-    try:
-        result = db.execute(insert(tbl).values(**filtered))
-        db.commit()
-        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
-        return {"message": "Created", "id": inserted_id, "data": filtered}
-    except SQLAlchemyError as e:
-        db.rollback()
-        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+    inserted_id = None
+    filtered: dict[str, Any] = {}
+    if tbl is not None:
+        valid_cols = {c.name for c in tbl.columns}
+        filtered = {k: v for k, v in payload.items() if k in valid_cols}
+        if "name" in valid_cols and not filtered.get("name"):
+            filtered["name"] = filtered.get("subject") or "Campaign"
+        if filtered:
+            try:
+                result = db.execute(insert(tbl).values(**filtered))
+                db.commit()
+                inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+            except SQLAlchemyError as e:
+                db.rollback()
+                raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+    allowed_tbl = metadata.tables.get("allowed_emails")
+    logs_tbl = metadata.tables.get("email_logs")
+    sent_to: list[str] = []
+    if allowed_tbl is not None:
+        subject = str(payload.get("subject") or payload.get("name") or "LevelUp Academy")
+        body = str(payload.get("body") or payload.get("message") or "")
+        rows = db.execute(select(allowed_tbl)).fetchall()
+        for r in rows:
+            row_data = serialize_row(r)
+            if row_data.get("is_active", 1) == 0:
+                continue
+            to_email = str(row_data.get("email", "")).strip()
+            if not to_email:
+                continue
+            try:
+                send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype)
+                sent_to.append(to_email)
+                if logs_tbl is not None:
+                    db.execute(insert(logs_tbl).values(to_email=to_email, subject=subject, body=body, status="sent"))
+                    db.commit()
+            except Exception as e:
+                logger.error("Campaign email failed for %s: %s", to_email, e)
+                if logs_tbl is not None:
+                    try:
+                        db.execute(insert(logs_tbl).values(to_email=to_email, subject=subject, body=body, status="failed", error_message=str(e)))
+                        db.commit()
+                    except SQLAlchemyError:
+                        db.rollback()
+
+    return {"message": "Created", "id": inserted_id, "data": filtered or payload, "emails_sent": sent_to}
 
 
 @app.get("/marketing/templates", tags=["marketing"])
@@ -2765,28 +2921,80 @@ def get_marketing_campaigns(campus_id: int | None = Query(None), db: Session = D
 @app.post("/marketing/campaigns", status_code=201, tags=["marketing"])
 async def create_marketing_campaign(request: Request, db: Session = Depends(get_db)):
     content_type = request.headers.get("content-type", "")
+    poster_bytes: bytes | None = None
+    poster_filename: str | None = None
+    poster_subtype: str | None = None
+
     if "application/json" in content_type:
         payload = await request.json()
     else:
         form = await request.form()
         payload = {k: v for k, v in form.items() if isinstance(v, str)}
+        upload = (
+            form.get("poster")
+            or form.get("image")
+            or form.get("file")
+            or form.get("attachment")
+            or form.get("attachments")
+        )
+        if upload is not None and hasattr(upload, "read"):
+            poster_filename = getattr(upload, "filename", "poster.png") or "poster.png"
+            ext = os.path.splitext(poster_filename)[1].lower()
+            upload_ct = (getattr(upload, "content_type", "") or "").lower()
+            if ext not in ALLOWED_IMAGE_EXTS and upload_ct not in ALLOWED_IMAGE_MIMES:
+                raise HTTPException(status_code=400, detail="Only PNG, JPG, and JPEG poster images are allowed")
+            poster_bytes = await upload.read()
+            if len(poster_bytes) > MAX_POSTER_BYTES:
+                raise HTTPException(status_code=400, detail="Poster image exceeds 5 MB limit")
+            poster_subtype = "png" if (ext == ".png" or "png" in upload_ct) else "jpeg"
+
     tbl = metadata.tables.get("marketing_campaigns")
-    if tbl is None:
-        return {"message": "Created", "data": payload}
-    valid_cols = {c.name for c in tbl.columns}
-    filtered = {k: v for k, v in payload.items() if k in valid_cols}
-    if "name" in valid_cols and not filtered.get("name"):
-        filtered["name"] = filtered.get("subject") or "Campaign"
-    if not filtered:
-        return {"message": "Created", "data": payload}
-    try:
-        result = db.execute(insert(tbl).values(**filtered))
-        db.commit()
-        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
-        return {"message": "Created", "id": inserted_id, "data": filtered}
-    except SQLAlchemyError as e:
-        db.rollback()
-        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+    inserted_id = None
+    filtered: dict[str, Any] = {}
+    if tbl is not None:
+        valid_cols = {c.name for c in tbl.columns}
+        filtered = {k: v for k, v in payload.items() if k in valid_cols}
+        if "name" in valid_cols and not filtered.get("name"):
+            filtered["name"] = filtered.get("subject") or "Campaign"
+        if filtered:
+            try:
+                result = db.execute(insert(tbl).values(**filtered))
+                db.commit()
+                inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+            except SQLAlchemyError as e:
+                db.rollback()
+                raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+    allowed_tbl = metadata.tables.get("allowed_emails")
+    logs_tbl = metadata.tables.get("email_logs")
+    sent_to: list[str] = []
+    if allowed_tbl is not None:
+        subject = str(payload.get("subject") or payload.get("name") or "LevelUp Academy")
+        body = str(payload.get("body") or payload.get("message") or "")
+        rows = db.execute(select(allowed_tbl)).fetchall()
+        for r in rows:
+            row_data = serialize_row(r)
+            if row_data.get("is_active", 1) == 0:
+                continue
+            to_email = str(row_data.get("email", "")).strip()
+            if not to_email:
+                continue
+            try:
+                send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype)
+                sent_to.append(to_email)
+                if logs_tbl is not None:
+                    db.execute(insert(logs_tbl).values(to_email=to_email, subject=subject, body=body, status="sent"))
+                    db.commit()
+            except Exception as e:
+                logger.error("Campaign email failed for %s: %s", to_email, e)
+                if logs_tbl is not None:
+                    try:
+                        db.execute(insert(logs_tbl).values(to_email=to_email, subject=subject, body=body, status="failed", error_message=str(e)))
+                        db.commit()
+                    except SQLAlchemyError:
+                        db.rollback()
+
+    return {"message": "Created", "id": inserted_id, "data": filtered or payload, "emails_sent": sent_to}
 
 
 @app.get("/marketing/templates", tags=["marketing"])
@@ -3281,28 +3489,80 @@ def get_marketing_campaigns(campus_id: int | None = Query(None), db: Session = D
 @app.post("/marketing/campaigns", status_code=201, tags=["marketing"])
 async def create_marketing_campaign(request: Request, db: Session = Depends(get_db)):
     content_type = request.headers.get("content-type", "")
+    poster_bytes: bytes | None = None
+    poster_filename: str | None = None
+    poster_subtype: str | None = None
+
     if "application/json" in content_type:
         payload = await request.json()
     else:
         form = await request.form()
         payload = {k: v for k, v in form.items() if isinstance(v, str)}
+        upload = (
+            form.get("poster")
+            or form.get("image")
+            or form.get("file")
+            or form.get("attachment")
+            or form.get("attachments")
+        )
+        if upload is not None and hasattr(upload, "read"):
+            poster_filename = getattr(upload, "filename", "poster.png") or "poster.png"
+            ext = os.path.splitext(poster_filename)[1].lower()
+            upload_ct = (getattr(upload, "content_type", "") or "").lower()
+            if ext not in ALLOWED_IMAGE_EXTS and upload_ct not in ALLOWED_IMAGE_MIMES:
+                raise HTTPException(status_code=400, detail="Only PNG, JPG, and JPEG poster images are allowed")
+            poster_bytes = await upload.read()
+            if len(poster_bytes) > MAX_POSTER_BYTES:
+                raise HTTPException(status_code=400, detail="Poster image exceeds 5 MB limit")
+            poster_subtype = "png" if (ext == ".png" or "png" in upload_ct) else "jpeg"
+
     tbl = metadata.tables.get("marketing_campaigns")
-    if tbl is None:
-        return {"message": "Created", "data": payload}
-    valid_cols = {c.name for c in tbl.columns}
-    filtered = {k: v for k, v in payload.items() if k in valid_cols}
-    if "name" in valid_cols and not filtered.get("name"):
-        filtered["name"] = filtered.get("subject") or "Campaign"
-    if not filtered:
-        return {"message": "Created", "data": payload}
-    try:
-        result = db.execute(insert(tbl).values(**filtered))
-        db.commit()
-        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
-        return {"message": "Created", "id": inserted_id, "data": filtered}
-    except SQLAlchemyError as e:
-        db.rollback()
-        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+    inserted_id = None
+    filtered: dict[str, Any] = {}
+    if tbl is not None:
+        valid_cols = {c.name for c in tbl.columns}
+        filtered = {k: v for k, v in payload.items() if k in valid_cols}
+        if "name" in valid_cols and not filtered.get("name"):
+            filtered["name"] = filtered.get("subject") or "Campaign"
+        if filtered:
+            try:
+                result = db.execute(insert(tbl).values(**filtered))
+                db.commit()
+                inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+            except SQLAlchemyError as e:
+                db.rollback()
+                raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+    allowed_tbl = metadata.tables.get("allowed_emails")
+    logs_tbl = metadata.tables.get("email_logs")
+    sent_to: list[str] = []
+    if allowed_tbl is not None:
+        subject = str(payload.get("subject") or payload.get("name") or "LevelUp Academy")
+        body = str(payload.get("body") or payload.get("message") or "")
+        rows = db.execute(select(allowed_tbl)).fetchall()
+        for r in rows:
+            row_data = serialize_row(r)
+            if row_data.get("is_active", 1) == 0:
+                continue
+            to_email = str(row_data.get("email", "")).strip()
+            if not to_email:
+                continue
+            try:
+                send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype)
+                sent_to.append(to_email)
+                if logs_tbl is not None:
+                    db.execute(insert(logs_tbl).values(to_email=to_email, subject=subject, body=body, status="sent"))
+                    db.commit()
+            except Exception as e:
+                logger.error("Campaign email failed for %s: %s", to_email, e)
+                if logs_tbl is not None:
+                    try:
+                        db.execute(insert(logs_tbl).values(to_email=to_email, subject=subject, body=body, status="failed", error_message=str(e)))
+                        db.commit()
+                    except SQLAlchemyError:
+                        db.rollback()
+
+    return {"message": "Created", "id": inserted_id, "data": filtered or payload, "emails_sent": sent_to}
 
 
 @app.get("/marketing/templates", tags=["marketing"])
@@ -4015,28 +4275,80 @@ def get_marketing_campaigns(campus_id: int | None = Query(None), db: Session = D
 @app.post("/marketing/campaigns", status_code=201, tags=["marketing"])
 async def create_marketing_campaign(request: Request, db: Session = Depends(get_db)):
     content_type = request.headers.get("content-type", "")
+    poster_bytes: bytes | None = None
+    poster_filename: str | None = None
+    poster_subtype: str | None = None
+
     if "application/json" in content_type:
         payload = await request.json()
     else:
         form = await request.form()
         payload = {k: v for k, v in form.items() if isinstance(v, str)}
+        upload = (
+            form.get("poster")
+            or form.get("image")
+            or form.get("file")
+            or form.get("attachment")
+            or form.get("attachments")
+        )
+        if upload is not None and hasattr(upload, "read"):
+            poster_filename = getattr(upload, "filename", "poster.png") or "poster.png"
+            ext = os.path.splitext(poster_filename)[1].lower()
+            upload_ct = (getattr(upload, "content_type", "") or "").lower()
+            if ext not in ALLOWED_IMAGE_EXTS and upload_ct not in ALLOWED_IMAGE_MIMES:
+                raise HTTPException(status_code=400, detail="Only PNG, JPG, and JPEG poster images are allowed")
+            poster_bytes = await upload.read()
+            if len(poster_bytes) > MAX_POSTER_BYTES:
+                raise HTTPException(status_code=400, detail="Poster image exceeds 5 MB limit")
+            poster_subtype = "png" if (ext == ".png" or "png" in upload_ct) else "jpeg"
+
     tbl = metadata.tables.get("marketing_campaigns")
-    if tbl is None:
-        return {"message": "Created", "data": payload}
-    valid_cols = {c.name for c in tbl.columns}
-    filtered = {k: v for k, v in payload.items() if k in valid_cols}
-    if "name" in valid_cols and not filtered.get("name"):
-        filtered["name"] = filtered.get("subject") or "Campaign"
-    if not filtered:
-        return {"message": "Created", "data": payload}
-    try:
-        result = db.execute(insert(tbl).values(**filtered))
-        db.commit()
-        inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
-        return {"message": "Created", "id": inserted_id, "data": filtered}
-    except SQLAlchemyError as e:
-        db.rollback()
-        raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+    inserted_id = None
+    filtered: dict[str, Any] = {}
+    if tbl is not None:
+        valid_cols = {c.name for c in tbl.columns}
+        filtered = {k: v for k, v in payload.items() if k in valid_cols}
+        if "name" in valid_cols and not filtered.get("name"):
+            filtered["name"] = filtered.get("subject") or "Campaign"
+        if filtered:
+            try:
+                result = db.execute(insert(tbl).values(**filtered))
+                db.commit()
+                inserted_id = result.inserted_primary_key[0] if result.inserted_primary_key else None
+            except SQLAlchemyError as e:
+                db.rollback()
+                raise HTTPException(status_code=400, detail=str(e.orig) if hasattr(e, "orig") else str(e))
+
+    allowed_tbl = metadata.tables.get("allowed_emails")
+    logs_tbl = metadata.tables.get("email_logs")
+    sent_to: list[str] = []
+    if allowed_tbl is not None:
+        subject = str(payload.get("subject") or payload.get("name") or "LevelUp Academy")
+        body = str(payload.get("body") or payload.get("message") or "")
+        rows = db.execute(select(allowed_tbl)).fetchall()
+        for r in rows:
+            row_data = serialize_row(r)
+            if row_data.get("is_active", 1) == 0:
+                continue
+            to_email = str(row_data.get("email", "")).strip()
+            if not to_email:
+                continue
+            try:
+                send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype)
+                sent_to.append(to_email)
+                if logs_tbl is not None:
+                    db.execute(insert(logs_tbl).values(to_email=to_email, subject=subject, body=body, status="sent"))
+                    db.commit()
+            except Exception as e:
+                logger.error("Campaign email failed for %s: %s", to_email, e)
+                if logs_tbl is not None:
+                    try:
+                        db.execute(insert(logs_tbl).values(to_email=to_email, subject=subject, body=body, status="failed", error_message=str(e)))
+                        db.commit()
+                    except SQLAlchemyError:
+                        db.rollback()
+
+    return {"message": "Created", "id": inserted_id, "data": filtered or payload, "emails_sent": sent_to}
 
 
 @app.get("/marketing/templates", tags=["marketing"])
