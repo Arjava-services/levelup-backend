@@ -261,6 +261,7 @@ def send_email(
     poster_bytes: bytes | None = None,
     poster_filename: str | None = None,
     poster_subtype: str | None = None,
+    raw_html: str | None = None,
 ):
     smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com")
     smtp_port = int(os.getenv("SMTP_PORT", "587"))
@@ -275,9 +276,11 @@ def send_email(
     msg["Subject"] = subject
     msg["From"] = smtp_from
     msg["To"] = to_email
-    msg.set_content(body or " ")
+    msg.set_content(body or "View this email in an HTML-compatible email client.")
 
-    if poster_bytes and poster_subtype:
+    if raw_html and not poster_bytes:
+        msg.add_alternative(raw_html, subtype="html")
+    elif poster_bytes and poster_subtype:
         cid = "poster_image"
         html_body = f"""
         <html>
@@ -1012,6 +1015,7 @@ async def create_marketing_campaign(request: Request, db: Session = Depends(get_
     if allowed_tbl is not None:
         subject = str(payload.get("subject") or payload.get("name") or "LevelUp Academy")
         body = str(payload.get("body") or payload.get("message") or "")
+        raw_html = str(payload.get("raw_html") or payload.get("html") or "") or None
         rows = db.execute(select(allowed_tbl)).fetchall()
         for r in rows:
             row_data = serialize_row(r)
@@ -1021,7 +1025,7 @@ async def create_marketing_campaign(request: Request, db: Session = Depends(get_
             if not to_email:
                 continue
             try:
-                send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype)
+                send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype, raw_html=raw_html)
                 sent_to.append(to_email)
                 if logs_tbl is not None:
                     db.execute(insert(logs_tbl).values(to_email=to_email, subject=subject, body=body, status="sent"))
@@ -1578,6 +1582,7 @@ async def create_marketing_campaign(request: Request, db: Session = Depends(get_
     if allowed_tbl is not None:
         subject = str(payload.get("subject") or payload.get("name") or "LevelUp Academy")
         body = str(payload.get("body") or payload.get("message") or "")
+        raw_html = str(payload.get("raw_html") or payload.get("html") or "") or None
         rows = db.execute(select(allowed_tbl)).fetchall()
         for r in rows:
             row_data = serialize_row(r)
@@ -1587,7 +1592,7 @@ async def create_marketing_campaign(request: Request, db: Session = Depends(get_
             if not to_email:
                 continue
             try:
-                send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype)
+                send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype, raw_html=raw_html)
                 sent_to.append(to_email)
                 if logs_tbl is not None:
                     db.execute(insert(logs_tbl).values(to_email=to_email, subject=subject, body=body, status="sent"))
@@ -2362,6 +2367,7 @@ async def create_marketing_campaign(request: Request, db: Session = Depends(get_
     if allowed_tbl is not None:
         subject = str(payload.get("subject") or payload.get("name") or "LevelUp Academy")
         body = str(payload.get("body") or payload.get("message") or "")
+        raw_html = str(payload.get("raw_html") or payload.get("html") or "") or None
         rows = db.execute(select(allowed_tbl)).fetchall()
         for r in rows:
             row_data = serialize_row(r)
@@ -2371,7 +2377,7 @@ async def create_marketing_campaign(request: Request, db: Session = Depends(get_
             if not to_email:
                 continue
             try:
-                send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype)
+                send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype, raw_html=raw_html)
                 sent_to.append(to_email)
                 if logs_tbl is not None:
                     db.execute(insert(logs_tbl).values(to_email=to_email, subject=subject, body=body, status="sent"))
@@ -2963,6 +2969,7 @@ async def create_marketing_campaign(request: Request, db: Session = Depends(get_
     if allowed_tbl is not None:
         subject = str(payload.get("subject") or payload.get("name") or "LevelUp Academy")
         body = str(payload.get("body") or payload.get("message") or "")
+        raw_html = str(payload.get("raw_html") or payload.get("html") or "") or None
         rows = db.execute(select(allowed_tbl)).fetchall()
         for r in rows:
             row_data = serialize_row(r)
@@ -2972,7 +2979,7 @@ async def create_marketing_campaign(request: Request, db: Session = Depends(get_
             if not to_email:
                 continue
             try:
-                send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype)
+                send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype, raw_html=raw_html)
                 sent_to.append(to_email)
                 if logs_tbl is not None:
                     db.execute(insert(logs_tbl).values(to_email=to_email, subject=subject, body=body, status="sent"))
@@ -3529,6 +3536,7 @@ async def create_marketing_campaign(request: Request, db: Session = Depends(get_
     if allowed_tbl is not None:
         subject = str(payload.get("subject") or payload.get("name") or "LevelUp Academy")
         body = str(payload.get("body") or payload.get("message") or "")
+        raw_html = str(payload.get("raw_html") or payload.get("html") or "") or None
         rows = db.execute(select(allowed_tbl)).fetchall()
         for r in rows:
             row_data = serialize_row(r)
@@ -3538,7 +3546,7 @@ async def create_marketing_campaign(request: Request, db: Session = Depends(get_
             if not to_email:
                 continue
             try:
-                send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype)
+                send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype, raw_html=raw_html)
                 sent_to.append(to_email)
                 if logs_tbl is not None:
                     db.execute(insert(logs_tbl).values(to_email=to_email, subject=subject, body=body, status="sent"))
@@ -4313,6 +4321,7 @@ async def create_marketing_campaign(request: Request, db: Session = Depends(get_
     if allowed_tbl is not None:
         subject = str(payload.get("subject") or payload.get("name") or "LevelUp Academy")
         body = str(payload.get("body") or payload.get("message") or "")
+        raw_html = str(payload.get("raw_html") or payload.get("html") or "") or None
         rows = db.execute(select(allowed_tbl)).fetchall()
         for r in rows:
             row_data = serialize_row(r)
@@ -4322,7 +4331,7 @@ async def create_marketing_campaign(request: Request, db: Session = Depends(get_
             if not to_email:
                 continue
             try:
-                send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype)
+                send_email(to_email, subject, body, poster_bytes, poster_filename, poster_subtype, raw_html=raw_html)
                 sent_to.append(to_email)
                 if logs_tbl is not None:
                     db.execute(insert(logs_tbl).values(to_email=to_email, subject=subject, body=body, status="sent"))
